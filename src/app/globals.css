@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Local-diner fonts via Google Fonts. No build-time requirement. */
+@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600;700&family=Patrick+Hand&display=swap");
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  @apply bg-cream-50 text-char-900 font-body antialiased;
+}
+
+body {
+  /* subtle paper dots — keeps the diner/newsprint vibe */
+  background-image:
+    radial-gradient(rgba(43, 35, 32, 0.045) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Display font overrides (Tailwind picks these up via the theme) */
+.font-display {
+  font-family: "Oswald", system-ui, sans-serif;
+  letter-spacing: 0.01em;
+}
+.font-hand {
+  font-family: "Patrick Hand", "Comic Sans MS", cursive;
+}
+
+/* Diner "tape" sticker effect used on headings */
+.tape-accent {
+  position: relative;
+  display: inline-block;
+}
+.tape-accent::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 12px;
+  width: 54px;
+  height: 14px;
+  background: rgba(239, 192, 53, 0.75);
+  transform: rotate(-4deg);
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* Focus styling for keyboard users */
+:where(a, button, input, textarea, select):focus-visible {
+  outline: 3px solid #efc035;
+  outline-offset: 2px;
+  border-radius: 4px;
+}

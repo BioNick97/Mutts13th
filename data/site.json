@@ -1,0 +1,120 @@
+{
+  "business": {
+    "name": "Mutt's on 13th",
+    "shortName": "Mutt's",
+    "tagline": "Love, Peace, Burger Grease.",
+    "emoji": "🍔"
+  },
+  "contact": {
+    "phone": "(407) 891-1595",
+    "phoneHref": "tel:+14078911595",
+    "email": "contact@mutts13th.com",
+    "instagram": "https://www.instagram.com/muttson13th",
+    "facebook": "https://www.facebook.com/MuttsOn13th"
+  },
+  "location": {
+    "line1": "1517 13th Street",
+    "line2": "Saint Cloud, FL 34769",
+    "neighborhood": "Corner of 192 & Minnesota — look for the blinking light.",
+    "mapsUrl": "https://www.google.com/maps/dir/?api=1&destination=1517+13th+St,+Saint+Cloud,+FL+34769",
+    "mapsEmbedUrl": "https://www.google.com/maps?q=1517+13th+St,+Saint+Cloud,+FL+34769&output=embed"
+  },
+  "hours": {
+    "timezone": "America/New_York",
+    "note": "Closed Sundays and Mondays — we go fishin'.",
+    "weekly": [
+      {
+        "day": "Sunday",
+        "closed": true,
+        "open": null,
+        "close": null
+      },
+      {
+        "day": "Monday",
+        "closed": true,
+        "open": null,
+        "close": null
+      },
+      {
+        "day": "Tuesday",
+        "closed": false,
+        "open": "10:00",
+        "close": "20:00"
+      },
+      {
+        "day": "Wednesday",
+        "closed": false,
+        "open": "10:00",
+        "close": "20:00"
+      },
+      {
+        "day": "Thursday",
+        "closed": false,
+        "open": "10:00",
+        "close": "20:00"
+      },
+      {
+        "day": "Friday",
+        "closed": false,
+        "open": "10:00",
+        "close": "20:00"
+      },
+      {
+        "day": "Saturday",
+        "closed": false,
+        "open": "10:00",
+        "close": "16:00"
+      }
+    ]
+  },
+  "about": {
+    "heading": "A burger joint, not a restaurant.",
+    "body": "Owner Michael Palmer started serving St. Cloud at just 14 years old in his father’s sub shop. Before long, he set out to build something of his own. What started as a hot dog cart grew into Mutts 13th, built from an old Texaco station into a hometown burger spot that quickly became a local favorite.\r\nWhen Mutts opened in January 2010, it won Best Burger and Best Hot Dog in Osceola County that same year. Since then, Mutts has continued to earn Best Burger year after year, thanks to fresh ingredients, big flavor, and a team that treats customers like family.\r\nWe keep it simple: thick 6 oz patties, fresh-cut fries cooked in beef tallow, thick milkshakes, novelty sodas, and an à la carte menu that lets you build your meal your way.\r\nAs St. Cloud keeps growing, Mutts stays the go-to spot for burger cravings, comfort food, and that classic hometown feel.\r\nServing Love, Peace & Burger Grease.",
+    "awards": [
+      "Best Burger — Osceola County (2010, 2013, 2017, 2021, 2024)",
+      "Best Hot Dog — Osceola County (2012, 2019, 2023)",
+      "Featured on Burger Beast"
+    ]
+  },
+  "homepage": {
+    "heroKicker": "St. Cloud, FL — since 2010",
+    "heroTitle": "Small-town burgers, big ol' flavor.",
+    "heroSubtitle": "Hand-smashed on a flat-top, stacked on a toasted bun, and passed through a tiny window by somebody who knows your name.",
+    "ctaPrimaryLabel": "Order Pickup",
+    "ctaSecondaryLabel": "See the Menu",
+    "stripItems": [
+      "Smashed fresh daily",
+      "Cut-that-morning fries",
+      "Cash or card, always",
+      "Family owned since '10"
+    ],
+    "featureHeading": "What we're famous for",
+    "featureBlurbs": [
+      {
+        "title": "The Double Mutt",
+        "body": "Two hand-smashed beef patties, American, pickles, onion, Mutt sauce. The one your cousin won't shut up about."
+      },
+      {
+        "title": "Chili Cheese Dog",
+        "body": "All-beef dog, house chili, a snowstorm of cheddar. Napkins not optional."
+      },
+      {
+        "title": "Shakes & Floats",
+        "body": "Real ice cream, hand-spun. Vanilla, chocolate, strawberry, and whatever's on the specials board."
+      }
+    ],
+    "communityHeading": "Your neighbors. Your grill.",
+    "communityBody": "We sponsor the Little League team, feed the firehouse on their birthday, and keep a jar of dog biscuits by the window. If it matters to St. Cloud, it matters to us."
+  },
+  "seo": {
+    "description": "Mutt's on 13th — hand-smashed burgers, all-beef dogs, and real milkshakes in Saint Cloud, Florida. Family owned since 2010.",
+    "keywords": [
+      "burgers",
+      "hot dogs",
+      "Saint Cloud FL",
+      "Mutts on 13th",
+      "pickup",
+      "Osceola County"
+    ]
+  }
+}

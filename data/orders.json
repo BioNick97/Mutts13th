@@ -1,0 +1,65 @@
+{
+  "orders": [
+    {
+      "id": "GHP-084",
+      "createdAt": "2026-04-20T17:30:41.457Z",
+      "customer": {
+        "name": "Test",
+        "phone": "8888888888"
+      },
+      "pickupTime": "ASAP",
+      "lines": [
+        {
+          "itemId": "b-cheeseburger",
+          "name": "Cheeseburger",
+          "price": null,
+          "quantity": 1
+        },
+        {
+          "itemId": "b-bacon-cheddar",
+          "name": "Bacon Cheddar",
+          "price": null,
+          "quantity": 1
+        },
+        {
+          "itemId": "si-fries-sm",
+          "name": "Fresh Cut Fries — Small",
+          "price": null,
+          "quantity": 1
+        },
+        {
+          "itemId": "dr-fountain-lg",
+          "name": "Fountain Soda — Large",
+          "price": null,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 0,
+      "tax": null,
+      "total": null,
+      "status": "picked_up"
+    },
+    {
+      "id": "DXH-438",
+      "createdAt": "2026-04-20T01:45:51.353Z",
+      "customer": {
+        "name": "Test User",
+        "phone": "9999999999",
+        "email": "Test.user@outlook.com"
+      },
+      "pickupTime": "15 min",
+      "lines": [
+        {
+          "itemId": "b-mushroom-swiss",
+          "name": "Mushroom Swiss",
+          "price": null,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 0,
+      "tax": null,
+      "total": null,
+      "status": "picked_up"
+    }
+  ]
+}

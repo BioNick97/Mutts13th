@@ -1,0 +1,269 @@
+{
+  "specials": [],
+  "categories": [
+    {
+      "id": "burgers",
+      "name": "Burgers",
+      "description": "Stack up the Patties — Double, Triple or MORE.",
+      "items": [
+        {
+          "id": "b-hamburger",
+          "name": "Hamburger",
+          "description": "With Pickles, Lettuce, Onion, Tomato & Mayo",
+          "price": null,
+          "available": true,
+          "tags": ["classic"]
+        },
+        {
+          "id": "b-cheeseburger",
+          "name": "Cheeseburger",
+          "description": "With White American Cheese, Pickles, Lettuce, Onion, Tomato & Mayo",
+          "price": null,
+          "available": true,
+          "tags": ["classic"]
+        },
+        {
+          "id": "b-bacon-cheddar",
+          "name": "Bacon Cheddar",
+          "description": "With Cheddar Cheese, Bacon, Pickles, Lettuce, Onion, Tomato & Mayo",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "b-mushroom-swiss",
+          "name": "Mushroom Swiss",
+          "description": "With Swiss Cheese, Sautéed Mushrooms, Pickles, Lettuce, Onion, Tomato & Mayo",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "b-patty-melt",
+          "name": "Patty Melt",
+          "description": "With Swiss Cheese, Sautéed Onions on Grilled Rye",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "b-western",
+          "name": "Western",
+          "description": "With Cheddar Cheese, Bacon, BBQ Sauce, Topped with Onion Rings, Pickles, Lettuce, Onion, Tomato & Mayo",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "b-bec",
+          "name": "Bacon Egg N Cheese (BEC)",
+          "description": "With White American Cheese, Bacon, Fried Egg, Pickles, Lettuce, Onion, Tomato & Mayo",
+          "price": null,
+          "available": true,
+          "tags": ["breakfast"]
+        }
+      ],
+      "addons": ["Sautéed Mushrooms", "Fried Onions", "Fried Egg", "Bacon", "Jalapeños"],
+      "stackNote": "Stack up the Patties — Double, Triple or MORE."
+    },
+    {
+      "id": "sandwiches",
+      "name": "Sandwiches & More",
+      "description": "House-made and fired up fresh.",
+      "items": [
+        {
+          "id": "s-hotdog",
+          "name": "Deep Fried Hot-Dog",
+          "description": "With Onions (Raw or Fried) & Relish. Don't want it Deep Fried? Split & grill it. Add more: Chili, Cheese, Kraut, Slaw, Jalapeños",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "s-pork-tenderloin",
+          "name": "Pork Tenderloin",
+          "description": "House Made Breaded & Fried, with Pickles, Lettuce, Onion, Tomato & Mayo",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "s-pulled-pork",
+          "name": "BBQ Pulled Pork",
+          "description": "House Made tossed in BBQ Sauce, Topped with Coleslaw & Pickles",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "s-chicken-tender",
+          "name": "Chicken Tender Sandwich",
+          "description": "Fried Breaded Tenders with Pickles, Lettuce, Onion, Tomato & Mayo",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "s-buffalo-chicken",
+          "name": "Buffalo Chicken Tender Sandwich",
+          "description": "Fried Breaded Tenders Tossed in Buffalo Sauce with Pickles, Lettuce, Onion, Tomato & Mayo",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "s-chicken-tenders-sm",
+          "name": "Chicken Tenders — Small (2pc)",
+          "description": "Fried Breaded Tenders served with BBQ, Ranch, Jalapeño Ranch or Honey Mustard. Try them Buffalo Style!",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "s-chicken-tenders-lg",
+          "name": "Chicken Tenders — Large (3pc)",
+          "description": "Fried Breaded Tenders served with BBQ, Ranch, Jalapeño Ranch or Honey Mustard. Try them Buffalo Style!",
+          "price": null,
+          "available": true
+        }
+      ],
+      "addons": ["Sautéed Mushrooms", "Fried Onions", "Fried Egg", "Bacon", "Jalapeños"]
+    },
+    {
+      "id": "sides",
+      "name": "Sides",
+      "description": "Fresh cut, fried to order. Load 'em up.",
+      "items": [
+        {
+          "id": "si-fries-sm",
+          "name": "Fresh Cut Fries — Small",
+          "description": "Fresh cut, fried golden.",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "si-fries-lg",
+          "name": "Fresh Cut Fries — Large",
+          "description": "Fresh cut, fried golden.",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "si-cajun-fries-sm",
+          "name": "Cajun Fresh Cut Fries — Small",
+          "description": "Fresh cut fries with Cajun seasoning.",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "si-cajun-fries-lg",
+          "name": "Cajun Fresh Cut Fries — Large",
+          "description": "Fresh cut fries with Cajun seasoning.",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "si-onion-rings-sm",
+          "name": "Onion Rings — Small",
+          "description": "With our Homemade Remoulade Dipping Sauce.",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "si-onion-rings-lg",
+          "name": "Onion Rings — Large",
+          "description": "With our Homemade Remoulade Dipping Sauce.",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "si-tots-sm",
+          "name": "Tatertots — Small",
+          "description": "Always crispy.",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "si-tots-lg",
+          "name": "Tatertots — Large",
+          "description": "Always crispy.",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "si-sweet-potato",
+          "name": "Sweet Potato Fries",
+          "description": "One size.",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "si-pickle-chips",
+          "name": "Fried Pickle Chips",
+          "description": "Served with a side of Ranch or Jalapeño Ranch.",
+          "price": null,
+          "available": true
+        }
+      ],
+      "addons": ["Chili", "Cheese", "Bacon", "Jalapeños"]
+    },
+    {
+      "id": "drinks",
+      "name": "Drinks",
+      "description": "Fountain refills on soda and tea.",
+      "items": [
+        {
+          "id": "dr-fountain-sm",
+          "name": "Fountain Soda — Small",
+          "description": "Free refills. Pepsi, Pepsi Zero, Mountain Dew, Starry, Dr. Pepper & Tropicana Lemonade.",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "dr-fountain-lg",
+          "name": "Fountain Soda — Large",
+          "description": "Free refills. Pepsi, Pepsi Zero, Mountain Dew, Starry, Dr. Pepper & Tropicana Lemonade.",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "dr-tea-sm",
+          "name": "Sweet or Unsweet Tea — Small",
+          "description": "Free refills.",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "dr-tea-lg",
+          "name": "Sweet or Unsweet Tea — Large",
+          "description": "Free refills.",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "dr-novelty-soda",
+          "name": "Novelty Bottled Sodas",
+          "description": "Ask about what we've got in stock.",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "dr-gatorade",
+          "name": "Gatorade",
+          "description": "Rotating flavors.",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "dr-water",
+          "name": "Bottled Water",
+          "description": "Cold.",
+          "price": null,
+          "available": true
+        },
+        {
+          "id": "dr-juice",
+          "name": "Kids Juice Pouches",
+          "description": "",
+          "price": null,
+          "available": true
+        }
+      ]
+    }
+  ],
+  "sauces": {
+    "note": "Mutts Sauces are bottled for you!",
+    "items": ["Remoulade", "Chipotle Ketchup", "Jalapeño Ranch"]
+  },
+  "disclaimer": "Menu items & prices are subject to change due to availability, limited editions, and other factors. We aim to bring you the freshest ingredients & variety of offerings throughout the year. Thank you for your continued support & understanding."
+}
