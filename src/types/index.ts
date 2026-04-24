@@ -71,7 +71,14 @@ export type MenuItem = {
   id: string;
   name: string;
   description: string;
-  price: number;
+  /**
+   * Stored in the DB as `priceCents | null`; exposed to the UI in
+   * dollars. Kept nullable so "no price set" is a distinct state from
+   * "actually $0.00". Renderers guard with `price != null` before
+   * formatting. Arithmetic relies on JS coercing `null` to `0`, which
+   * keeps cart math working even when some items don't have prices.
+   */
+  price: number | null;
   available: boolean;
   tags?: string[];
 };
@@ -80,6 +87,10 @@ export type MenuCategory = {
   id: string;
   name: string;
   description?: string;
+  /** Optional footer note on a category (e.g. "Stack up the Patties"). */
+  note?: string;
+  /** Category-level add-ons / modifiers. */
+  addons?: string[];
   items: MenuItem[];
 };
 
@@ -93,7 +104,8 @@ export type Menu = {
 export type CartLine = {
   itemId: string;
   name: string;
-  price: number;
+  /** Dollars — nullable to mirror `MenuItem.price`. */
+  price: number | null;
   quantity: number;
   notes?: string;
 };
@@ -112,8 +124,21 @@ export type Order = {
   tax: number;
   total: number;
   notes?: string;
-  status: "new" | "in_progress" | "ready" | "picked_up" | "canceled";
+  status: OrderStatus;
 };
+
+/**
+ * Full order lifecycle. Kept as lowercase string literals (easier to
+ * serialize in URLs and form values); mapped to the uppercase Prisma
+ * enum in the data layer.
+ */
+export type OrderStatus =
+  | "pending"
+  | "accepted"
+  | "preparing"
+  | "ready"
+  | "completed"
+  | "cancelled";
 
 export type OrdersFile = {
   orders: Order[];

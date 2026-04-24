@@ -7,11 +7,29 @@
 
 :root {
   color-scheme: light;
+  /* Give sticky elements a little breathing room on short screens */
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*,
+*::before,
+*::after {
+  /* Guard: long URLs, unbroken words, etc. never force the page wider
+     than the viewport on phones. */
+  min-width: 0;
+}
+
+html {
+  /* iOS text inflation can make our headings enormous in landscape. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 html,
 body {
   @apply bg-cream-50 text-char-900 font-body antialiased;
+  /* Hard-stop horizontal scroll from any accidental overflow. */
+  overflow-x: hidden;
 }
 
 body {
@@ -19,6 +37,46 @@ body {
   background-image:
     radial-gradient(rgba(43, 35, 32, 0.045) 1px, transparent 1px);
   background-size: 18px 18px;
+}
+
+/* Responsive defaults for media so nothing blows out a card. */
+img,
+svg,
+video,
+canvas,
+iframe {
+  max-width: 100%;
+  height: auto;
+}
+iframe {
+  /* iframes need height explicitly but should never exceed the container width */
+  max-width: 100%;
+}
+
+/* Prevent long words / URLs from pushing containers wide on tiny phones. */
+p,
+li,
+h1,
+h2,
+h3,
+h4,
+address {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+/* iOS zooms inputs under 16px — set 16px minimum to keep the layout stable. */
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+@media (min-width: 768px) {
+  input,
+  select,
+  textarea {
+    font-size: inherit;
+  }
 }
 
 /* Display font overrides (Tailwind picks these up via the theme) */
@@ -38,14 +96,22 @@ body {
 .tape-accent::before {
   content: "";
   position: absolute;
-  top: -10px;
-  left: 12px;
-  width: 54px;
-  height: 14px;
+  top: -8px;
+  left: 10px;
+  width: 42px;
+  height: 11px;
   background: rgba(239, 192, 53, 0.75);
   transform: rotate(-4deg);
   border-radius: 2px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+@media (min-width: 640px) {
+  .tape-accent::before {
+    top: -10px;
+    left: 12px;
+    width: 54px;
+    height: 14px;
+  }
 }
 
 /* Focus styling for keyboard users */
@@ -53,4 +119,12 @@ body {
   outline: 3px solid #efc035;
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+/* Convenience: hide scrollbar on horizontal scroll strips (menu pills, etc.) */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
 }

@@ -25,17 +25,21 @@ export default async function HomePage() {
       {/* Specials strip */}
       {menu.specials.filter((s) => s.available).length > 0 && (
         <section className="bg-ketchup-500 text-cream-50">
-          <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <div>
-              <p className="font-hand text-lg text-mustard-200">
+          <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-6 sm:px-6">
+            <div className="min-w-0">
+              <p className="font-hand text-base text-mustard-200 sm:text-lg">
                 This week at the shop
               </p>
-              <h3 className="font-display text-2xl uppercase">
+              <h3 className="font-display text-xl uppercase leading-tight sm:text-2xl">
                 Specials! {menu.specials[0]?.name}
                 {menu.specials[1] && <> · {menu.specials[1].name}</>}
               </h3>
             </div>
-            <LinkButton href="/menu#specials" variant="secondary">
+            <LinkButton
+              href="/menu#specials"
+              variant="secondary"
+              className="self-start sm:self-auto"
+            >
               See the specials
             </LinkButton>
           </div>
@@ -43,7 +47,7 @@ export default async function HomePage() {
       )}
 
       {/* What we're famous for */}
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
         <SectionHeading
           kicker="What we're famous for"
           title={hp.featureHeading}
@@ -51,19 +55,21 @@ export default async function HomePage() {
           className="mx-auto"
         />
 
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
+        <div className="mt-8 grid gap-5 sm:mt-10 sm:grid-cols-2 sm:gap-6 md:grid-cols-3">
           {hp.featureBlurbs.map((b, i) => (
             <div
               key={i}
-              className="rounded-xl border-2 border-char-900/10 bg-cream-50 p-6 shadow-paper"
+              className="rounded-xl border-2 border-char-900/10 bg-cream-50 p-5 shadow-paper sm:p-6"
             >
               <span className="font-hand text-lg text-ketchup-500">
                 №{i + 1}
               </span>
-              <h3 className="mt-2 font-display text-2xl uppercase">
+              <h3 className="mt-2 font-display text-xl uppercase sm:text-2xl">
                 {b.title}
               </h3>
-              <p className="mt-3 text-char-800/90">{b.body}</p>
+              <p className="mt-3 text-sm text-char-800/90 sm:text-base">
+                {b.body}
+              </p>
             </div>
           ))}
         </div>
@@ -72,19 +78,23 @@ export default async function HomePage() {
       {/* Top of the menu */}
       {featured.length > 0 && (
         <section className="bg-mustard-50">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-            <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+            <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
               <SectionHeading
                 kicker="Top of the menu"
                 title="Straight from the flat-top"
                 description="The stuff folks drive across Osceola County for. Tap to add, pick it up hot."
               />
-              <LinkButton href="/menu" variant="ghost">
+              <LinkButton
+                href="/menu"
+                variant="ghost"
+                className="self-start sm:self-auto"
+              >
                 See the full menu →
               </LinkButton>
             </div>
 
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-6 grid gap-5 sm:mt-8 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
               {featured.map((item) => (
                 <MenuCard key={item.id} item={item} />
               ))}
@@ -94,15 +104,15 @@ export default async function HomePage() {
       )}
 
       {/* Community */}
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="grid items-center gap-10 md:grid-cols-2">
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+        <div className="grid items-center gap-8 md:grid-cols-2 md:gap-10">
           <div>
             <SectionHeading
               kicker="Our people"
               title={hp.communityHeading}
               description={hp.communityBody}
             />
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-6 sm:gap-3">
               <LinkButton href="/about" variant="secondary">
                 Our story
               </LinkButton>
@@ -112,15 +122,15 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <aside className="rounded-2xl border-2 border-dashed border-char-900/20 bg-cream-50 p-6">
-            <p className="font-hand text-xl text-ketchup-500">
+          <aside className="rounded-2xl border-2 border-dashed border-char-900/20 bg-cream-50 p-5 sm:p-6">
+            <p className="font-hand text-lg text-ketchup-500 sm:text-xl">
               ✏️ From the chalkboard
             </p>
-            <ul className="mt-3 space-y-2 text-char-800">
+            <ul className="mt-3 space-y-2 text-sm text-char-800 sm:text-base">
               {site.hours.weekly.map((d) => (
-                <li key={d.day} className="flex justify-between">
+                <li key={d.day} className="flex justify-between gap-3">
                   <span className="font-semibold">{d.day}</span>
-                  <span>
+                  <span className="text-right">
                     {d.closed || !d.open || !d.close
                       ? "Closed"
                       : `${prettyTime(d.open)}–${prettyTime(d.close)}`}
@@ -129,7 +139,7 @@ export default async function HomePage() {
               ))}
             </ul>
             {site.hours.note && (
-              <p className="mt-4 font-hand text-lg text-char-800">
+              <p className="mt-4 font-hand text-base text-char-800 sm:text-lg">
                 {site.hours.note}
               </p>
             )}
@@ -145,22 +155,28 @@ export default async function HomePage() {
 
       {/* Big CTA */}
       <section className="bg-char-900 text-cream-50">
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 py-16 text-center sm:px-6">
-          <p className="font-hand text-xl text-mustard-300">Hungry yet?</p>
-          <h2 className="font-display text-4xl uppercase sm:text-5xl">
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-5 px-4 py-12 text-center sm:gap-6 sm:px-6 sm:py-16">
+          <p className="font-hand text-lg text-mustard-300 sm:text-xl">
+            Hungry yet?
+          </p>
+          <h2 className="font-display text-3xl uppercase xs:text-4xl sm:text-5xl">
             Smash a burger today.
           </h2>
-          <p className="max-w-xl text-cream-100/90">
+          <p className="max-w-xl text-sm text-cream-100/90 sm:text-base">
             Pick it up hot at the window or give us a holler. Either way, we
             saved you a seat on the curb.
           </p>
-          <div className="flex flex-wrap justify-center gap-3">
-            <LinkButton href="/order" size="lg">
+          <div className="flex w-full flex-col items-stretch justify-center gap-3 xs:w-auto xs:flex-row xs:flex-wrap">
+            <LinkButton
+              href="/order"
+              size="lg"
+              className="justify-center"
+            >
               🍔 Order Pickup
             </LinkButton>
             <a
               href={site.contact.phoneHref}
-              className="inline-flex items-center gap-2 rounded-md border-2 border-cream-50/30 px-6 py-3 font-display uppercase"
+              className="inline-flex items-center justify-center gap-2 rounded-md border-2 border-cream-50/30 px-6 py-3 font-display text-base uppercase sm:text-lg"
             >
               📞 Call {site.contact.phone}
             </a>

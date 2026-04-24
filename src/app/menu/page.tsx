@@ -1,6 +1,7 @@
 import { getMenu, getSite } from "@/lib/data";
 import SectionHeading from "@/components/SectionHeading";
 import MenuCard from "@/components/MenuCard";
+import MenuCategoryNav from "@/components/MenuCategoryNav";
 import OpenStatus from "@/components/OpenStatus";
 import { LinkButton } from "@/components/Button";
 
@@ -16,48 +17,32 @@ export default async function MenuPage() {
   const [site, menu] = await Promise.all([getSite(), getMenu()]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="mx-auto max-w-6xl px-4 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-10">
+      <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         <SectionHeading
           kicker="The menu"
           title="What we're cooking"
           description="Everything's made to order. If you don't see what you want, holler at the window."
         />
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <OpenStatus site={site} />
           <LinkButton href="/order">Start a pickup order</LinkButton>
         </div>
       </div>
 
-      {/* Quick-jump nav */}
-      <nav className="mt-6 flex flex-wrap gap-2 border-y border-char-900/10 py-3">
-        {menu.specials.length > 0 && (
-          <a
-            href="#specials"
-            className="rounded-full bg-ketchup-500 px-3 py-1 text-sm font-display uppercase tracking-wide text-cream-50"
-          >
-            ⚡ Specials
-          </a>
-        )}
-        {menu.categories.map((c) => (
-          <a
-            key={c.id}
-            href={`#${c.id}`}
-            className="rounded-full border border-char-900/15 px-3 py-1 text-sm font-display uppercase tracking-wide hover:bg-char-900/5"
-          >
-            {c.name}
-          </a>
-        ))}
-      </nav>
+      {/* Category quick-jump strip. Horizontally scrollable on phones,
+          wraps cleanly on tablet/desktop. */}
+      <MenuCategoryNav
+        className="mt-5"
+        categories={menu.categories}
+        showSpecials={menu.specials.filter((s) => s.available).length > 0}
+      />
 
       {/* Specials */}
       {menu.specials.filter((s) => s.available).length > 0 && (
-        <section id="specials" className="mt-10">
-          <SectionHeading
-            kicker="Running this week only"
-            title="Specials"
-          />
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <section id="specials" className="mt-10 scroll-mt-24">
+          <SectionHeading kicker="Running this week only" title="Specials" />
+          <div className="mt-5 grid gap-4 sm:mt-6 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {menu.specials
               .filter((s) => s.available)
               .map((item) => (
@@ -69,12 +54,9 @@ export default async function MenuPage() {
 
       {/* Categories */}
       {menu.categories.map((cat) => (
-        <section id={cat.id} key={cat.id} className="mt-14 scroll-mt-24">
-          <SectionHeading
-            kicker={cat.description ?? ""}
-            title={cat.name}
-          />
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <section id={cat.id} key={cat.id} className="mt-12 scroll-mt-24 sm:mt-14">
+          <SectionHeading kicker={cat.description ?? ""} title={cat.name} />
+          <div className="mt-5 grid gap-4 sm:mt-6 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {cat.items.map((item) => (
               <MenuCard key={item.id} item={item} />
             ))}
@@ -82,9 +64,11 @@ export default async function MenuPage() {
         </section>
       ))}
 
-      <div className="mt-16 rounded-xl bg-mustard-100 p-6 text-center">
-        <p className="font-hand text-xl text-ketchup-500">A quick note</p>
-        <p className="mt-1 text-char-800">
+      <div className="mt-12 rounded-xl bg-mustard-100 p-5 text-center sm:mt-16 sm:p-6">
+        <p className="font-hand text-lg text-ketchup-500 sm:text-xl">
+          A quick note
+        </p>
+        <p className="mt-1 text-sm text-char-800 sm:text-base">
           Prices and items change when things are in season. If it shows as
           sold out, it really is — we'd rather run out than sell something we
           don't love.

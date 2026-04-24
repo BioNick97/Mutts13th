@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getSite, saveSite } from "@/lib/data";
+import { getSite } from "@/lib/data";
+import * as repo from "@/lib/repo";
 import AdminShell from "@/components/AdminShell";
 import type { WeekdayHours } from "@/types";
 
@@ -18,12 +19,9 @@ const DAYS: WeekdayHours["day"][] = [
 
 async function saveHours(formData: FormData) {
   "use server";
-  const site = await getSite();
-
   const note = String(formData.get("note") ?? "").trim();
-  site.hours.note = note;
 
-  site.hours.weekly = DAYS.map((day) => {
+  const weekly: WeekdayHours[] = DAYS.map((day) => {
     const closed = formData.get(`closed-${day}`) === "on";
     const open = String(formData.get(`open-${day}`) ?? "") || null;
     const close = String(formData.get(`close-${day}`) ?? "") || null;
@@ -35,7 +33,12 @@ async function saveHours(formData: FormData) {
     };
   });
 
-  await saveSite(site);
+  await repo.site.updateHours(weekly, note || null);
+  await repo.logAudit({
+    action: "hours.update",
+    entity: "site",
+    actorLabel: "owner (shared password)",
+  });
   revalidatePath("/", "layout");
   redirect("/admin/hours?saved=1");
 }

@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { getMenu, saveMenu } from "@/lib/data";
+import * as repo from "@/lib/repo";
 import { isAuthenticated } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  return NextResponse.json(await getMenu());
+  return NextResponse.json(await repo.menu.getMenu());
 }
 
 export async function PUT(req: Request) {
@@ -23,7 +23,16 @@ export async function PUT(req: Request) {
   ) {
     return new NextResponse("Invalid menu payload", { status: 400 });
   }
-  await saveMenu(body);
+  await repo.menu.saveMenu(body);
+  await repo.logAudit({
+    action: "menu.save",
+    entity: "menu",
+    actorLabel: "owner (shared password)",
+    metadata: {
+      categoryCount: body.categories.length,
+      specialCount: body.specials.length,
+    },
+  });
   revalidatePath("/", "layout");
   return NextResponse.json({ ok: true });
 }

@@ -17,15 +17,23 @@ export default function SectionHeading({
   align = "left",
 }: Props) {
   return (
-    <div className={clsx(align === "center" && "text-center", className)}>
-      {kicker && (
-        <p className="font-hand text-lg text-ketchup-500">{kicker}</p>
+    <div
+      className={clsx(
+        "max-w-full",
+        align === "center" && "text-center",
+        className,
       )}
-      <h2 className="mt-1 font-display text-3xl uppercase leading-tight text-char-900 sm:text-4xl">
+    >
+      {kicker && (
+        <p className="font-hand text-base text-ketchup-500 sm:text-lg">
+          {kicker}
+        </p>
+      )}
+      <h2 className="mt-1 font-display text-2xl uppercase leading-tight text-char-900 xs:text-3xl sm:text-4xl">
         {title}
       </h2>
       {description && (
-        <p className="mt-3 max-w-2xl text-base leading-relaxed text-char-800/90">
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-char-800/90 sm:mt-3 sm:text-base">
           {description}
         </p>
       )}

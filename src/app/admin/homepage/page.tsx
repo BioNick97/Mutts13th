@@ -1,36 +1,39 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getSite, saveSite } from "@/lib/data";
+import { getSite } from "@/lib/data";
+import * as repo from "@/lib/repo";
 import AdminShell from "@/components/AdminShell";
 
 export const dynamic = "force-dynamic";
 
 async function save(formData: FormData) {
   "use server";
-  const site = await getSite();
-  const hp = site.homepage;
+  const featureBlurbs = [0, 1, 2].map((i) => ({
+    title: String(formData.get(`featureTitle-${i}`) ?? "").trim(),
+    body: String(formData.get(`featureBody-${i}`) ?? "").trim(),
+  }));
 
-  hp.heroKicker = String(formData.get("heroKicker") ?? "").trim();
-  hp.heroTitle = String(formData.get("heroTitle") ?? "").trim();
-  hp.heroSubtitle = String(formData.get("heroSubtitle") ?? "").trim();
-  hp.ctaPrimaryLabel = String(formData.get("ctaPrimaryLabel") ?? "").trim();
-  hp.ctaSecondaryLabel = String(formData.get("ctaSecondaryLabel") ?? "").trim();
-  hp.featureHeading = String(formData.get("featureHeading") ?? "").trim();
-  hp.communityHeading = String(formData.get("communityHeading") ?? "").trim();
-  hp.communityBody = String(formData.get("communityBody") ?? "").trim();
-  hp.stripItems = String(formData.get("stripItems") ?? "")
-    .split("\n")
-    .map((s) => s.trim())
-    .filter(Boolean);
+  await repo.site.updateHomepage({
+    heroKicker: String(formData.get("heroKicker") ?? "").trim(),
+    heroTitle: String(formData.get("heroTitle") ?? "").trim(),
+    heroSubtitle: String(formData.get("heroSubtitle") ?? "").trim(),
+    ctaPrimaryLabel: String(formData.get("ctaPrimaryLabel") ?? "").trim(),
+    ctaSecondaryLabel: String(formData.get("ctaSecondaryLabel") ?? "").trim(),
+    featureHeading: String(formData.get("featureHeading") ?? "").trim(),
+    communityHeading: String(formData.get("communityHeading") ?? "").trim(),
+    communityBody: String(formData.get("communityBody") ?? "").trim(),
+    stripItems: String(formData.get("stripItems") ?? "")
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean),
+    featureBlurbs,
+  });
 
-  for (let i = 0; i < 3; i++) {
-    hp.featureBlurbs[i] = {
-      title: String(formData.get(`featureTitle-${i}`) ?? "").trim(),
-      body: String(formData.get(`featureBody-${i}`) ?? "").trim(),
-    };
-  }
-
-  await saveSite(site);
+  await repo.logAudit({
+    action: "homepage.update",
+    entity: "site",
+    actorLabel: "owner (shared password)",
+  });
   revalidatePath("/", "layout");
   redirect("/admin/homepage?saved=1");
 }

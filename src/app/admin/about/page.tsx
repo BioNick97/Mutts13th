@@ -1,21 +1,26 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getSite, saveSite } from "@/lib/data";
+import { getSite } from "@/lib/data";
+import * as repo from "@/lib/repo";
 import AdminShell from "@/components/AdminShell";
 
 export const dynamic = "force-dynamic";
 
 async function save(formData: FormData) {
   "use server";
-  const site = await getSite();
-  site.about.heading = String(formData.get("heading") ?? "").trim();
-  site.about.body = String(formData.get("body") ?? "").trim();
-  const awardsRaw = String(formData.get("awards") ?? "");
-  site.about.awards = awardsRaw
+  const heading = String(formData.get("heading") ?? "").trim();
+  const body = String(formData.get("body") ?? "").trim();
+  const awards = String(formData.get("awards") ?? "")
     .split("\n")
     .map((a) => a.trim())
     .filter(Boolean);
-  await saveSite(site);
+
+  await repo.site.updateAbout(heading, body, awards);
+  await repo.logAudit({
+    action: "about.update",
+    entity: "site",
+    actorLabel: "owner (shared password)",
+  });
   revalidatePath("/", "layout");
   redirect("/admin/about?saved=1");
 }

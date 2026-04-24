@@ -1,37 +1,50 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getOrders, updateOrderStatus } from "@/lib/data";
+import * as repo from "@/lib/repo";
 import AdminShell from "@/components/AdminShell";
 import { money } from "@/lib/format";
-import type { Order } from "@/types";
+import type { Order, OrderStatus } from "@/types";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Server action: flip an order through its lifecycle.
+ *
+ * Status is validated against the `OrderStatus` union so we can't write
+ * an unknown value from a crafted form submission.
+ */
 async function setStatus(formData: FormData) {
   "use server";
   const id = String(formData.get("id"));
-  const status = String(formData.get("status")) as Order["status"];
-  await updateOrderStatus(id, status);
+  const next = String(formData.get("status")) as OrderStatus;
+  if (!(next in STATUS_LABELS)) return;
+  await repo.orders.updateOrderStatus(id, next);
+  await repo.logAudit({
+    action: "order.status",
+    entity: "order",
+    entityId: id,
+    actorLabel: "owner (shared password)",
+    metadata: { status: next },
+  });
   revalidatePath("/admin/orders");
   redirect("/admin/orders");
 }
 
-const STATUS_LABELS: Record<Order["status"], string> = {
-  new: "New",
-  in_progress: "On the grill",
+const STATUS_LABELS: Record<OrderStatus, string> = {
+  pending: "Pending",
+  accepted: "Accepted",
+  preparing: "On the grill",
   ready: "Ready for pickup",
-  picked_up: "Picked up",
-  canceled: "Canceled",
+  completed: "Picked up",
+  cancelled: "Cancelled",
 };
 
+const TERMINAL_STATUSES: OrderStatus[] = ["completed", "cancelled"];
+
 export default async function AdminOrders() {
-  const orders = (await getOrders()).orders;
-  const active = orders.filter(
-    (o) => o.status !== "picked_up" && o.status !== "canceled",
-  );
-  const done = orders.filter(
-    (o) => o.status === "picked_up" || o.status === "canceled",
-  );
+  const orders = await repo.orders.listOrders();
+  const active = orders.filter((o) => !TERMINAL_STATUSES.includes(o.status));
+  const done = orders.filter((o) => TERMINAL_STATUSES.includes(o.status));
 
   return (
     <AdminShell>
@@ -95,8 +108,8 @@ function OrderList({
           </div>
 
           <ul className="mt-3 text-sm">
-            {o.lines.map((l) => (
-              <li key={l.itemId}>
+            {o.lines.map((l, i) => (
+              <li key={`${l.itemId}-${i}`}>
                 • {l.quantity}× {l.name}
                 {l.notes && (
                   <span className="ml-1 italic text-char-800/70">

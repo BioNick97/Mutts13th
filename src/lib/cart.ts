@@ -75,7 +75,12 @@ export const useCart = create<CartState>()(
 );
 
 export function cartTotals(lines: CartLine[]) {
-  const subtotal = lines.reduce((s, l) => s + l.price * l.quantity, 0);
+  // Null prices contribute 0 to the total. That keeps the math correct
+  // for a menu where some items don't have prices printed yet.
+  const subtotal = lines.reduce(
+    (s, l) => s + (l.price ?? 0) * l.quantity,
+    0,
+  );
   const tax = subtotal * TAX_RATE;
   const total = subtotal + tax;
   return { subtotal, tax, total };

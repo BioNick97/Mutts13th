@@ -27,16 +27,16 @@ export default function MenuCard({ item, showAdd = true }: Props) {
   return (
     <div
       className={clsx(
-        "group relative flex flex-col rounded-xl border-2 border-char-900/10 bg-cream-50 p-5 shadow-paper transition hover:shadow-lg",
+        "group relative flex h-full flex-col rounded-xl border-2 border-char-900/10 bg-cream-50 p-4 shadow-paper transition hover:shadow-lg sm:p-5",
         sold && "opacity-70",
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <h3 className="font-display text-xl uppercase leading-tight text-char-900">
+        <h3 className="font-display text-lg uppercase leading-tight text-char-900 sm:text-xl">
           {item.name}
         </h3>
         {item.price != null && (
-          <span className="shrink-0 font-display text-lg text-ketchup-600">
+          <span className="shrink-0 font-display text-base text-ketchup-600 sm:text-lg">
             {money(item.price)}
           </span>
         )}
@@ -61,13 +61,13 @@ export default function MenuCard({ item, showAdd = true }: Props) {
         </div>
       )}
 
-      <div className="mt-auto flex items-center justify-between pt-4">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
         {sold ? (
-          <span className="font-hand text-lg text-ketchup-600">
+          <span className="font-hand text-base text-ketchup-600 sm:text-lg">
             Sold out — back soon!
           </span>
         ) : (
-          <span className="font-hand text-lg text-char-800/70">
+          <span className="font-hand text-base text-char-800/70 sm:text-lg">
             {added ? "Added!" : "Fresh off the grill"}
           </span>
         )}
@@ -77,11 +77,12 @@ export default function MenuCard({ item, showAdd = true }: Props) {
             onClick={handleAdd}
             disabled={sold}
             className={clsx(
-              "rounded-md px-3 py-2 font-display text-sm uppercase tracking-wide transition",
+              "ml-auto inline-flex min-h-[40px] items-center justify-center rounded-md px-4 py-2 font-display text-sm uppercase tracking-wide transition",
               sold
                 ? "cursor-not-allowed bg-char-900/10 text-char-800/50"
-                : "bg-ketchup-500 text-cream-50 shadow-diner hover:bg-ketchup-600",
+                : "bg-ketchup-500 text-cream-50 shadow-diner hover:bg-ketchup-600 active:translate-y-[1px]",
             )}
+            aria-label={`Add ${item.name} to cart`}
           >
             {added ? "✓ Added" : "Add"}
           </button>

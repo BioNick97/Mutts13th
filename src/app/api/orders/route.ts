@@ -1,7 +1,19 @@
+/**
+ * Public "place an order" endpoint.
+ *
+ * The client posts items by id + quantity. We:
+ *   1. Re-price each line against the live DB menu (never trust the
+ *      client — a tampered payload could otherwise cheat totals or
+ *      buy a sold-out item).
+ *   2. Compute subtotal, tax, and total server-side.
+ *   3. Persist the order via the repository layer.
+ *   4. Return the id + total so the client can navigate to the
+ *      confirmation page.
+ */
 import { NextResponse } from "next/server";
-import { appendOrder, getMenu } from "@/lib/data";
+import * as repo from "@/lib/repo";
 import { TAX_RATE } from "@/lib/cart";
-import type { CartLine, Order } from "@/types";
+import type { CartLine, OrderStatus } from "@/types";
 
 export const dynamic = "force-dynamic";
 
@@ -33,16 +45,12 @@ export async function POST(req: Request) {
     return new NextResponse("Your cart is empty.", { status: 400 });
   }
 
-  // Re-price server-side using the menu (never trust client prices).
-  const menu = await getMenu();
-  const byId = new Map<string, { name: string; price: number; available: boolean }>();
-  for (const cat of menu.categories)
-    for (const i of cat.items) byId.set(i.id, i);
-  for (const s of menu.specials) byId.set(s.id, s);
-
+  // Re-price server-side. One round trip per line keeps the code
+  // readable and these carts are never large; worst case we tighten
+  // this into a single `IN (…)` query later.
   const priced: CartLine[] = [];
   for (const l of body.lines) {
-    const item = byId.get(l.itemId);
+    const item = await repo.menu.findOrderableById(l.itemId);
     if (!item) continue;
     if (!item.available) {
       return new NextResponse(`Sorry, ${item.name} just sold out.`, {
@@ -65,33 +73,34 @@ export async function POST(req: Request) {
     });
   }
 
-  const subtotal = priced.reduce((s, l) => s + l.price * l.quantity, 0);
+  const subtotal = priced.reduce(
+    (s, l) => s + (l.price ?? 0) * l.quantity,
+    0,
+  );
   const tax = Math.round(subtotal * TAX_RATE * 100) / 100;
   const total = Math.round((subtotal + tax) * 100) / 100;
 
-  const order: Order = {
+  const order = await repo.orders.createOrder({
     id: makeOrderId(),
-    createdAt: new Date().toISOString(),
     customer: {
       name,
       phone,
       email: body.customer?.email?.trim() || undefined,
     },
     pickupTime: body.pickupTime || "ASAP",
+    notes: body.notes?.trim() || undefined,
     lines: priced,
     subtotal,
     tax,
     total,
-    notes: body.notes,
-    status: "new",
-  };
+    status: "pending" as OrderStatus,
+  });
 
-  await appendOrder(order);
   return NextResponse.json({ id: order.id, total: order.total });
 }
 
 function makeOrderId(): string {
-  // 4 letters + 3 digits — friendly on the phone. "MUTT-A3K"
+  // 3 letters + 3 digits — friendly on the phone. "ABC-123"
   const letters = "ABCDEFGHJKMNPQRSTUVWXYZ";
   const digits = "0123456789";
   let s = "";

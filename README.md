@@ -12,33 +12,59 @@ touching code.
 
 ## Stack
 
-- **Next.js 14** (App Router, React Server Components)
+- **Next.js 14** (App Router, React Server Components, Server Actions)
 - **TypeScript** (strict)
 - **Tailwind CSS** with a custom diner palette (mustard / ketchup / char / cream)
 - **Zustand** for the cart (persisted to `localStorage`)
-- **File-backed "CMS"** — owner-editable content lives in `data/*.json`, which
-  makes backups, version control, and migrations trivial
-- **Next middleware** for admin route protection
-- Zero external services required to run locally or in production
+- **PostgreSQL + Prisma 5** — one database holds business info, hours,
+  menu, specials, orders, admin users, and an audit log
+- **Repository layer** (`src/lib/repo/*`) — the only place the app touches
+  the database. Routes, server actions, and pages all go through it.
+- Next middleware for admin route protection
+- HMAC-signed cookie sessions (no external auth service for MVP)
 
 ### Why this stack?
 
-A family shop doesn't need Sanity + Stripe + Auth0 + Postgres to sell burgers.
-Next.js + a JSON file is enough to power the whole site — fast on a $5 VPS,
-trivial to deploy on Vercel, and the data layer is just `fs.readFile`. If the
-shop grows out of it later, every piece is replaceable in isolation.
+A family shop doesn't need Sanity + Stripe + Auth0 + a separate kitchen
+printer service to sell burgers. Next.js + Postgres is enough to power the
+whole site and the owner admin — fast on a single small VPS or Vercel + a
+managed Postgres add-on, trivial to back up (`pg_dump`), and every concern
+(data, auth, payments) is replaceable in isolation if the shop grows.
 
 ---
 
 ## Run it
 
+You need Node 18.17+ and a local Postgres server.
+
 ```bash
 cp .env.example .env
-# edit ADMIN_PASSWORD and ADMIN_SESSION_SECRET
+# edit DATABASE_URL, ADMIN_PASSWORD, ADMIN_SESSION_SECRET
 
+# 1. Create the database (one time)
+createdb mutts13th
+
+# 2. Install and generate the Prisma client
 npm install
-npm run dev       # http://localhost:3000
+
+# 3. Apply the schema
+npm run db:migrate        # runs prisma migrate dev
+
+# 4. Seed starter content (menu, hours, homepage copy, an owner user)
+npm run db:seed
+
+# 5. Go
+npm run dev               # http://localhost:3000
 npm run build && npm start   # production
+```
+
+Other useful scripts:
+
+```bash
+npm run db:generate         # regenerate the Prisma client only
+npm run db:migrate:deploy   # run pending migrations in production
+npm run db:reset            # drop + re-migrate + re-seed (dev only!)
+npm run db:studio           # open Prisma Studio to browse data
 ```
 
 Visit:
@@ -81,76 +107,147 @@ Visit:
 
 ## Data model
 
-Two JSON files hold everything owner-editable:
+Everything owner-editable lives in Postgres. The Prisma schema
+(`prisma/schema.prisma`) is the source of truth; the table groups below are
+the human-readable version.
 
-### `data/site.json`
+### Business config (all 1:1 with a single Business row, id = 1)
 
-```ts
-{
-  business: { name, shortName, tagline, emoji },
-  contact:  { phone, phoneHref, email, instagram?, facebook? },
-  location: { line1, line2, neighborhood?, mapsUrl, mapsEmbedUrl },
-  hours:    {
-    timezone: "America/New_York",
-    note?: "Closed July 4th",
-    weekly: [{ day, closed, open: "HH:mm" | null, close: "HH:mm" | null }, ...7]
-  },
-  about:    { heading, body, awards?: string[] },
-  homepage: { heroKicker, heroTitle, heroSubtitle, ctaPrimaryLabel,
-              ctaSecondaryLabel, stripItems[], featureHeading,
-              featureBlurbs[], communityHeading, communityBody },
-  seo:      { description, keywords[] }
-}
+- **Business** — name, shortName, tagline, emoji
+- **BusinessHours** — one row per weekday (`MON…SUN`) with `isClosed`, `open`,
+  `close`, plus an optional posted `note` field on Business ("Closed July 4th")
+- **About** — heading, body, awards[]
+- **Contact** — phone, phoneHref, email, instagram, facebook
+- **Location** — line1, line2, neighborhood, mapsUrl, mapsEmbedUrl
+- **Homepage** — hero copy, CTA labels, community block, ticker strip,
+  plus 0..n **FeatureBlurb** children (positioned list)
+- **SeoSettings** — description, keywords[]
+
+### Menu
+
+- **MenuCategory** — name, description, position, archived
+- **MenuItem** — name, description, priceCents (nullable for "market price"),
+  available (sold-out toggle), position, archived, tags[]
+- **Tag** + **MenuItemTag** — simple many-to-many for badges like "spicy",
+  "veggie", "gluten-free bun available"
+- **CategoryModifier** / **ItemModifier** — reusable add-ons attached at the
+  category or item level ("add bacon +$2", "no onions")
+- **Special** — one-off items shown on the homepage + `/menu`; can be marked
+  unavailable without being deleted (preserves order history)
+
+Archived rows stay in the database so historical orders that reference them
+still resolve. They're filtered out of the customer-facing reads.
+
+### Orders
+
+- **Order** — id, contact (name, phone, email), pickupTime, notes,
+  `subtotalCents`, `taxCents`, `totalCents`, `status`
+  (`PENDING | ACCEPTED | PREPARING | READY | COMPLETED | CANCELLED`), createdAt
+- **OrderLine** — one row per line in the cart, with a price snapshot
+  (`unitPriceCents`, `lineTotalCents`) so changing the menu later doesn't
+  rewrite history
+
+### Auth / audit
+
+- **AdminUser** — email, passwordHash, role (`OWNER | STAFF`). The MVP still
+  uses a single shared password from `ADMIN_PASSWORD`, but the table is in
+  place so swapping to Auth.js only touches `src/lib/auth.ts`.
+- **AuditLog** — every admin write (menu.save, hours.update, etc.) is logged
+  with `action`, `entity`, `entityId?`, `actorLabel`, and a JSON `metadata`
+  blob. Logging is fail-soft: a broken audit row never blocks a save.
+
+### Money
+
+Prices live in the DB as integer **cents** and are converted to dollars at the
+repo boundary (`src/lib/repo/menu.ts`). UI code never deals with cents. A
+`null` price means "no price set" (used for specials like "market price" or a
+placeholder for a new menu item).
+
+---
+
+## Data access layer
+
+Everything that reads or writes the database goes through `src/lib/repo/`:
+
+```
+src/lib/repo/
+  index.ts     barrel — `import * as repo from "@/lib/repo"`
+  site.ts      business, hours, about, contact, location, homepage, seo
+  menu.ts      categories, items, specials, modifiers, tags
+  orders.ts    create / list / status transitions
+  audit.ts     append-only audit log (fail-soft)
 ```
 
-### `data/menu.json`
+Callers write things like:
 
 ```ts
-{
-  specials: MenuItem[],
-  categories: [{ id, name, description?, items: MenuItem[] }, ...]
-}
+import * as repo from "@/lib/repo";
 
-type MenuItem = {
-  id: string;
-  name: string;
-  description: string;
-  price: number;        // dollars, two decimals
-  available: boolean;   // false = sold out, hidden from ordering
-  tags?: string[];
-}
+const site = await repo.site.getSite();
+await repo.site.updateHours(weekly, note);
+const menu = await repo.menu.getMenu();
+await repo.menu.setItemAvailability(itemId, false);
+const order = await repo.orders.createOrder({ contact, lines, notes });
+await repo.logAudit({ action: "menu.save", entity: "menu", actorLabel });
 ```
 
-### `data/orders.json`
+No page, route handler, or server action opens a Prisma client directly —
+swapping Postgres for something else is a single-file change.
 
-Orders placed through the site are appended here (kept to the latest 500 for
-the demo). In a real rollout you'd mirror these into a POS, a Google Sheet, or
-a text alert — `src/lib/data.ts#appendOrder` is the single integration point.
+### Backwards-compatible facade
+
+`src/lib/data.ts` re-exports the repo functions under their old names
+(`getSite`, `saveSite`, `getMenu`, `saveMenu`, `appendOrder`,
+`updateOrderStatus`) so anything still importing the old module keeps working.
+New code should import from `@/lib/repo` directly.
 
 ---
 
 ## Key files
 
-- `src/lib/data.ts` — read/write JSON content. The only place that touches the
-  filesystem. Swap this one file to move to Postgres, Sanity, etc.
+- `src/lib/repo/*` — database reads/writes. See above.
+- `src/lib/data.ts` — thin backwards-compat facade over the repo layer.
 - `src/lib/hours.ts` — open/closed logic. Handles the shop's timezone properly
   without pulling in a date library.
 - `src/lib/cart.ts` — Zustand cart + totals. Persists through refreshes.
-- `src/lib/auth.ts` — single-password session w/ HMAC-signed cookie. Small
+- `src/lib/format.ts` — `money()` and `slugify()` helpers shared across
+  server + client.
+- `src/lib/auth.ts` — single-password session with HMAC-signed cookie. Small
   enough to replace with NextAuth/Auth.js later without touching admin pages.
 - `src/middleware.ts` — enforces admin auth for everything under `/admin/*`
   except `/admin/login`.
-- `src/components/` — `Header`, `Footer`, `Hero`, `OpenStatus`, `MenuCard`,
-  `Button`, `MobileNav`, `CartButton`, `AdminShell`, `SectionHeading`.
-- `src/app/api/orders/route.ts` — server-side order acceptance, **re-prices
-  from the menu** so a compromised client can't cheat totals.
+- `src/app/api/orders/route.ts` — server-side order acceptance. **Re-prices
+  every line from the current menu** so a compromised client can't cheat
+  totals.
+- `prisma/schema.prisma` — the data model.
+- `prisma/seed.ts` — idempotent seeder. Reads `data/*.json` (the old content
+  source) and upserts it into Postgres. Safe to run repeatedly.
+
+---
+
+## Seeding from the legacy JSON files
+
+The `data/*.json` files are kept in the repo as the authoritative "starter
+content" the shop launched with. `npm run db:seed` reads them and upserts
+them into Postgres — it's idempotent, so running it twice won't duplicate
+anything.
+
+After go-live, the JSON files are _not_ the source of truth anymore; the
+database is. Owner edits happen in the admin dashboard and write straight to
+Postgres. The JSON files are only used:
+
+1. On first deploy to bootstrap a fresh database.
+2. As a fallback / golden source when resetting a dev database
+   (`npm run db:reset`).
 
 ---
 
 ## Admin / owner CMS
 
-Single shared password (set `ADMIN_PASSWORD` in `.env`). Logs in at
-`/admin/login` and sets an 8-hour HMAC-signed session cookie.
+Single shared password (set `ADMIN_PASSWORD` in `.env`). Owner logs in at
+`/admin/login` and gets an 8-hour HMAC-signed session cookie. Every admin
+save writes an `AuditLog` row so we have an answer to "who changed the menu
+last week?" even in the single-password world.
 
 Editable from the dashboard:
 
@@ -164,10 +261,18 @@ Editable from the dashboard:
 - **Contact** — phone, email, Instagram/Facebook URLs, full address
   (auto-rebuilds the map embed + directions link)
 - **Orders** — view the pickup queue and flip tickets through statuses
-  (New → On the grill → Ready → Picked up)
+  (Pending → Accepted → Preparing → Ready → Completed, or Cancelled)
 
 Content saves trigger `revalidatePath('/', 'layout')` so customer pages pick
 up changes immediately.
+
+### Future AI-assisted edits
+
+Because every write is one narrow function on the repo layer
+(`repo.site.updateHours`, `repo.menu.setItemAvailability`, etc.) and every
+write is audited, hooking in a "help me update the menu" assistant is a
+matter of giving the model a tool wrapper that calls those functions. The
+data layer is the stable contract.
 
 ---
 
@@ -196,24 +301,27 @@ below the fold.
 
 **Phase 1 — Shippable MVP (this repo)**
 - Marketing pages + full menu + pickup order flow + owner admin
-- JSON-backed content
-- Deploy to Vercel, domain pointed in minutes
+- Postgres-backed content and orders, audit log of every admin save
+- Deploy to Vercel + a managed Postgres (Neon / Supabase / RDS), domain
+  pointed in minutes
 
 **Phase 2 — Real ordering ops**
-- Swap the in-memory `appendOrder` for a Twilio SMS hook to the owner's
-  phone + an emailed ticket
+- Wire `repo.orders.createOrder` to a Twilio SMS hook to the owner's phone +
+  an emailed ticket
 - Add Square or Stripe Checkout for online payment (keep "pay at window" as
   an option)
 - Print-friendly kitchen ticket view at `/admin/orders/:id/print`
 
 **Phase 3 — Scale if needed**
-- Move `data/*.json` to Postgres (replace `src/lib/data.ts` only)
-- Add Auth.js with email magic-link if the owner adds staff
+- Swap the shared-password auth for Auth.js with email magic-link (AdminUser
+  table is already there)
 - Add image uploads for menu items via Vercel Blob / R2
-- Loyalty punch-card (one field on the order record + a per-phone lookup)
+- Loyalty punch-card (one table keyed on phone number + a per-phone lookup)
+- Point `src/lib/repo/*` at a read replica / a caching layer if traffic
+  warrants it
 
-Each phase only replaces a single file / module, which is the point of the
-boring JSON foundation.
+Each phase only touches one layer of the app, which is the point of keeping
+all DB access behind the repo layer.
 
 ---
 
@@ -232,11 +340,14 @@ boring JSON foundation.
 
 ## Files the owner will actually touch
 
-1. **`.env`** — set the admin password
-2. That's it. Everything else flows through the admin dashboard
+1. **`.env`** — set the admin password and database URL (one-time, during
+   deploy)
+2. That's it. Everything else flows through the admin dashboard.
 
-If you hand this to a developer to deploy: push to Vercel, set the two env
-vars in the Vercel dashboard, point `mutts13th.com` at it. Done.
+If you hand this to a developer to deploy: push to Vercel, provision a
+Postgres, set the three env vars (`DATABASE_URL`, `ADMIN_PASSWORD`,
+`ADMIN_SESSION_SECRET`), run `npm run db:migrate:deploy` + `npm run db:seed`
+once, point `mutts13th.com` at it. Done.
 
 ---
 

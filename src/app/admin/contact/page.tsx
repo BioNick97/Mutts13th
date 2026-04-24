@@ -1,30 +1,43 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getSite, saveSite } from "@/lib/data";
+import { getSite } from "@/lib/data";
+import * as repo from "@/lib/repo";
 import AdminShell from "@/components/AdminShell";
 
 export const dynamic = "force-dynamic";
 
 async function save(formData: FormData) {
   "use server";
-  const site = await getSite();
   const phone = String(formData.get("phone") ?? "").trim();
+  const line1 = String(formData.get("line1") ?? "").trim();
+  const line2 = String(formData.get("line2") ?? "").trim();
+  const address = `${line1}, ${line2}`;
 
-  site.contact.phone = phone;
-  site.contact.phoneHref = `tel:${phone.replace(/[^+\d]/g, "")}`;
-  site.contact.email = String(formData.get("email") ?? "").trim();
-  site.contact.instagram = String(formData.get("instagram") ?? "").trim() || undefined;
-  site.contact.facebook = String(formData.get("facebook") ?? "").trim() || undefined;
+  await repo.site.updateContactAndLocation({
+    contact: {
+      phone,
+      phoneHref: `tel:${phone.replace(/[^+\d]/g, "")}`,
+      email: String(formData.get("email") ?? "").trim(),
+      instagram:
+        String(formData.get("instagram") ?? "").trim() || undefined,
+      facebook:
+        String(formData.get("facebook") ?? "").trim() || undefined,
+    },
+    location: {
+      line1,
+      line2,
+      neighborhood:
+        String(formData.get("neighborhood") ?? "").trim() || undefined,
+      mapsUrl: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`,
+      mapsEmbedUrl: `https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`,
+    },
+  });
 
-  site.location.line1 = String(formData.get("line1") ?? "").trim();
-  site.location.line2 = String(formData.get("line2") ?? "").trim();
-  site.location.neighborhood = String(formData.get("neighborhood") ?? "").trim() || undefined;
-
-  const address = `${site.location.line1}, ${site.location.line2}`;
-  site.location.mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`;
-  site.location.mapsEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`;
-
-  await saveSite(site);
+  await repo.logAudit({
+    action: "contact.update",
+    entity: "site",
+    actorLabel: "owner (shared password)",
+  });
   revalidatePath("/", "layout");
   redirect("/admin/contact?saved=1");
 }

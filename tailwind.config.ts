@@ -3,6 +3,16 @@ import type { Config } from "tailwindcss";
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
+    // Mobile-first screen breakpoints. `xs` lets us tune for iPhone SE and
+    // older compact Androids without overriding Tailwind's standard stops.
+    screens: {
+      xs: "420px",
+      sm: "640px",
+      md: "768px",
+      lg: "1024px",
+      xl: "1280px",
+      "2xl": "1536px",
+    },
     extend: {
       colors: {
         // Mutt's palette — diner mustard, ketchup red, charred char, paper cream.

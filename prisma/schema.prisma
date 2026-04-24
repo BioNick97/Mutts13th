@@ -1,0 +1,382 @@
+// Mutt's on 13th — database schema.
+//
+// This is the production-style data model for the restaurant site. It
+// replaces the old /data/*.json files while preserving the shape that
+// the rest of the app expects (see src/types/index.ts).
+//
+// Design notes
+// ------------
+// * There is exactly ONE row in `Business` for now (singleton). Hours,
+//   About, Homepage, Contact, Location, and Seo all hang off it so the
+//   admin can edit them independently without stomping on each other.
+// * `MenuCategory` -> `MenuItem` with soft-delete / ordering so the
+//   owner can reorder without cascading deletes. Items have `available`
+//   (sold-out toggle) and nullable `priceCents` because real menus often
+//   hide prices until printing.
+// * `ItemTag` lives on its own table so it can be reused across items
+//   (classic, breakfast, etc.). `MenuItemModifier` covers add-ons
+//   ("Fried Egg", "Bacon") — currently per-category in the JSON but
+//   modeled properly here so individual items can later have their own.
+// * `Special` is its own table (not a category) so the admin page can
+//   keep the "specials" concept separate and time-boxed if needed.
+// * `Order` + `OrderLine` are the pickup-order system of record. Prices
+//   are captured in cents at time of order so a later menu edit doesn't
+//   rewrite history.
+// * `AdminUser` is here for a future multi-user setup — the current
+//   single-password auth still works, but this gives a clean migration
+//   path.
+// * `AuditLog` records any admin-dashboard mutation. Keeps a simple
+//   paper trail without a full event-sourcing system.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Business / site-wide settings
+// ---------------------------------------------------------------------------
+
+/// There is exactly one row. We still use an autoincrement id so Prisma
+/// can target it by PK; the app always reads/writes the singleton.
+model Business {
+  id          Int      @id @default(autoincrement())
+  name        String
+  shortName   String
+  tagline     String
+  emoji       String
+  timezone    String   @default("America/New_York")
+  hoursNote   String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  hours       BusinessHours[]
+  about       About?
+  contact     Contact?
+  location    Location?
+  homepage    Homepage?
+  seo         SeoSettings?
+}
+
+model BusinessHours {
+  id          Int       @id @default(autoincrement())
+  businessId  Int
+  business    Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  day         Weekday
+  closed      Boolean   @default(false)
+  /// "HH:mm" 24h. Null when closed.
+  openTime    String?
+  /// "HH:mm" 24h. Null when closed.
+  closeTime   String?
+
+  @@unique([businessId, day])
+  @@index([businessId])
+}
+
+enum Weekday {
+  SUNDAY
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+}
+
+model About {
+  id          Int       @id @default(autoincrement())
+  businessId  Int       @unique
+  business    Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  heading     String
+  body        String    @db.Text
+  /// Plain string array — small, rarely edited.
+  awards      String[]  @default([])
+  updatedAt   DateTime  @updatedAt
+}
+
+model Contact {
+  id          Int       @id @default(autoincrement())
+  businessId  Int       @unique
+  business    Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  phone       String
+  phoneHref   String
+  email       String
+  instagram   String?
+  facebook    String?
+  updatedAt   DateTime  @updatedAt
+}
+
+model Location {
+  id            Int       @id @default(autoincrement())
+  businessId    Int       @unique
+  business      Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  line1         String
+  line2         String
+  neighborhood  String?
+  mapsUrl       String
+  mapsEmbedUrl  String
+  updatedAt     DateTime  @updatedAt
+}
+
+model Homepage {
+  id                Int       @id @default(autoincrement())
+  businessId        Int       @unique
+  business          Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  heroKicker        String
+  heroTitle         String
+  heroSubtitle      String    @db.Text
+  ctaPrimaryLabel   String
+  ctaSecondaryLabel String
+  stripItems        String[]  @default([])
+  featureHeading    String
+  communityHeading  String
+  communityBody     String    @db.Text
+  updatedAt         DateTime  @updatedAt
+
+  featureBlurbs     FeatureBlurb[]
+}
+
+/// Small 3-up feature block on the homepage. Modeled as rows so the
+/// admin can reorder without a JSON-blob workflow.
+model FeatureBlurb {
+  id          Int       @id @default(autoincrement())
+  homepageId  Int
+  homepage    Homepage  @relation(fields: [homepageId], references: [id], onDelete: Cascade)
+  position    Int
+  title       String
+  body        String    @db.Text
+
+  @@unique([homepageId, position])
+  @@index([homepageId])
+}
+
+model SeoSettings {
+  id          Int       @id @default(autoincrement())
+  businessId  Int       @unique
+  business    Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  description String    @db.Text
+  keywords    String[]  @default([])
+  updatedAt   DateTime  @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Menu
+// ---------------------------------------------------------------------------
+
+model MenuCategory {
+  /// Slug-style id exposed to URLs (#burgers, #sandwiches). Kept stable
+  /// across renames so bookmarks don't rot.
+  id          String    @id
+  name        String
+  description String?   @db.Text
+  /// Optional note under a category (e.g. "Stack up the Patties").
+  note        String?   @db.Text
+  /// Explicit ordering so the admin can drag to reorder.
+  position    Int       @default(0)
+  archived    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  items       MenuItem[]
+  /// Category-level add-ons / modifiers.
+  modifiers   CategoryModifier[]
+
+  @@index([position])
+  @@index([archived])
+}
+
+model MenuItem {
+  /// Slug-style id — kept stable so cart/order history doesn't break
+  /// when names change.
+  id          String    @id
+  categoryId  String
+  category    MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name        String
+  description String    @db.Text
+  /// Price in cents. Nullable because the shop prints prices on a board
+  /// and sometimes leaves them off the site.
+  priceCents  Int?
+  /// Sold-out toggle. True = visible on menu, False = "sold out".
+  available   Boolean   @default(true)
+  /// Soft-delete so old orders keep referencing a real row.
+  archived    Boolean   @default(false)
+  position    Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  tags        MenuItemTag[]
+  modifiers   ItemModifier[]
+
+  @@index([categoryId, position])
+  @@index([archived])
+}
+
+/// Many-to-many reusable tag (e.g. "classic", "breakfast", "spicy").
+model Tag {
+  id     Int    @id @default(autoincrement())
+  slug   String @unique
+  label  String
+
+  items  MenuItemTag[]
+}
+
+model MenuItemTag {
+  itemId  String
+  item    MenuItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  tagId   Int
+  tag     Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([itemId, tagId])
+  @@index([tagId])
+}
+
+/// Category-wide add-on (e.g. all burgers can add Bacon).
+model CategoryModifier {
+  id          Int          @id @default(autoincrement())
+  categoryId  String
+  category    MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name        String
+  priceCents  Int?
+  position    Int          @default(0)
+
+  @@unique([categoryId, name])
+  @@index([categoryId])
+}
+
+/// Item-specific modifier (future: "Make it a Double" on a specific item).
+model ItemModifier {
+  id          Int       @id @default(autoincrement())
+  itemId      String
+  item        MenuItem  @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  name        String
+  priceCents  Int?
+  position    Int       @default(0)
+
+  @@unique([itemId, name])
+  @@index([itemId])
+}
+
+/// Weekly / featured special. Kept separate from regular menu items so
+/// the admin can toggle them as a group.
+model Special {
+  id          String    @id
+  name        String
+  description String    @db.Text
+  priceCents  Int?
+  available   Boolean   @default(true)
+  archived    Boolean   @default(false)
+  position    Int       @default(0)
+  /// Optional window for display — null = always on.
+  startsAt    DateTime?
+  endsAt      DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([archived])
+}
+
+// ---------------------------------------------------------------------------
+// Orders
+// ---------------------------------------------------------------------------
+
+/// Expanded lifecycle so the owner can track an order through the grill.
+enum OrderStatus {
+  PENDING
+  ACCEPTED
+  PREPARING
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+model Order {
+  /// Human-friendly id — "ABC-123" style. Used in URLs and on receipts.
+  id              String       @id
+  status          OrderStatus  @default(PENDING)
+  customerName    String
+  customerPhone   String
+  customerEmail   String?
+  /// "ASAP" or "HH:mm".
+  pickupTime      String
+  notes           String?      @db.Text
+  subtotalCents   Int          @default(0)
+  taxCents        Int?
+  totalCents      Int?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  lines           OrderLine[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+/// Snapshot of the line at time of order — we don't FK to MenuItem on
+/// price because the menu can change after the fact.
+model OrderLine {
+  id          Int       @id @default(autoincrement())
+  orderId     String
+  order       Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  /// Reference back to the item (nullable soft-FK for analytics).
+  itemId      String?
+  name        String
+  priceCents  Int?
+  quantity    Int
+  notes       String?   @db.Text
+  position    Int       @default(0)
+
+  @@index([orderId, position])
+  @@index([itemId])
+}
+
+// ---------------------------------------------------------------------------
+// Admin / audit
+// ---------------------------------------------------------------------------
+
+enum AdminRole {
+  OWNER
+  MANAGER
+  STAFF
+}
+
+model AdminUser {
+  id             Int       @id @default(autoincrement())
+  email          String    @unique
+  displayName    String?
+  /// Argon2 / bcrypt hash — not used yet (single shared-password auth),
+  /// but present so per-user login can be added without a migration.
+  passwordHash   String?
+  role           AdminRole @default(OWNER)
+  active         Boolean   @default(true)
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  auditLogs      AuditLog[]
+}
+
+/// Any admin-dashboard change. Keeps a readable paper trail: "who edited
+/// what, when." The JSON blob is optional but useful for debugging a
+/// bad save.
+model AuditLog {
+  id           Int        @id @default(autoincrement())
+  actorId      Int?
+  actor        AdminUser? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  /// Free-text actor label when no AdminUser is attached (e.g. "owner
+  /// (shared password)").
+  actorLabel   String?
+  action       String
+  /// "menu" | "site" | "order" | ...
+  entity       String
+  entityId     String?
+  /// Optional structured payload describing the change.
+  metadata     Json?
+  createdAt    DateTime   @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}

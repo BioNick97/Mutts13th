@@ -73,7 +73,7 @@ export default function MenuEditor({ initial }: Props) {
         id: makeId("item"),
         name: "New item",
         description: "",
-        price: 0,
+        price: null,
         available: true,
       });
       return copy;
@@ -89,7 +89,7 @@ export default function MenuEditor({ initial }: Props) {
           id: makeId("sp"),
           name: "New special",
           description: "",
-          price: 0,
+          price: null,
           available: true,
         },
       ],
@@ -128,12 +128,12 @@ export default function MenuEditor({ initial }: Props) {
   }
 
   return (
-    <div className="mt-6 space-y-8">
-      <div className="sticky top-2 z-20 flex items-center justify-between gap-3 rounded-xl border-2 border-char-900/10 bg-cream-50 p-3 shadow-paper">
-        <div className="text-sm text-char-800/80">
+    <div className="mt-6 space-y-6 sm:space-y-8">
+      <div className="sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-char-900/10 bg-cream-50 p-3 shadow-paper">
+        <div className="min-w-0 text-sm text-char-800/80">
           Changes are in-memory until you click <strong>Save menu</strong>.
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-3">
           {msg && <span className="text-sm">{msg}</span>}
           <button
             disabled={saving}
@@ -257,8 +257,8 @@ function ItemRow({
 }) {
   return (
     <li className="rounded-lg border border-char-900/10 bg-white p-3">
-      <div className="grid gap-2 sm:grid-cols-[2fr,4fr,auto,auto,auto]">
-        <label>
+      <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-[2fr,4fr,auto,auto,auto] md:items-end md:gap-2">
+        <label className="block">
           <span className="text-xs font-semibold">Name</span>
           <input
             value={item.name}
@@ -266,7 +266,7 @@ function ItemRow({
             className="mt-1 w-full rounded-md border border-char-900/15 bg-white px-2 py-1"
           />
         </label>
-        <label>
+        <label className="block">
           <span className="text-xs font-semibold">Description</span>
           <input
             value={item.description}
@@ -274,20 +274,25 @@ function ItemRow({
             className="mt-1 w-full rounded-md border border-char-900/15 bg-white px-2 py-1"
           />
         </label>
-        <label>
+        <label className="block">
           <span className="text-xs font-semibold">Price</span>
           <input
             type="number"
             step="0.25"
             min="0"
-            value={item.price}
+            value={item.price ?? ""}
             onChange={(e) =>
-              onChange({ price: Number(e.target.value) || 0 })
+              onChange({
+                // Empty input → null (price not set). Any value → number.
+                price:
+                  e.target.value === "" ? null : Number(e.target.value) || 0,
+              })
             }
-            className="mt-1 w-24 rounded-md border border-char-900/15 bg-white px-2 py-1 text-right"
+            placeholder="—"
+            className="mt-1 w-full rounded-md border border-char-900/15 bg-white px-2 py-1 text-right md:w-24"
           />
         </label>
-        <label className="flex items-center gap-2 pt-5 text-sm">
+        <label className="flex items-center gap-2 text-sm md:pt-5">
           <input
             type="checkbox"
             checked={item.available}
@@ -295,7 +300,7 @@ function ItemRow({
           />
           Available
         </label>
-        <div className="flex items-end justify-end pt-5">
+        <div className="flex items-center justify-end md:items-end md:pt-5">
           <button
             onClick={onRemove}
             className="text-xs text-ketchup-600 underline underline-offset-4"
