@@ -3,6 +3,7 @@ import "./globals.css";
 import { getSite } from "@/lib/data";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import StickyCartBar from "@/components/StickyCartBar";
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSite();
@@ -32,8 +33,13 @@ export default async function RootLayout({
     <html lang="en">
       <body className="min-h-dvh flex flex-col">
         <Header site={site} />
+        {/* Spacer matches the fixed header height so page content doesn't
+            slip underneath. Heights track the header's py + content (CartButton
+            is h-11 = 44px, plus py-2.5/py-3 + 2px border). */}
+        <div className="h-[66px] xs:h-[70px]" aria-hidden />
         <main className="flex-1">{children}</main>
         <Footer site={site} />
+        <StickyCartBar />
       </body>
     </html>
   );

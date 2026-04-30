@@ -13,7 +13,10 @@ const NAV_LINKS = [
 
 export default function Header({ site }: { site: SiteConfig }) {
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-char-900/10 bg-cream-50/95 backdrop-blur supports-[backdrop-filter]:bg-cream-50/80">
+    // `fixed` instead of `sticky` because globals.css sets `overflow-x: hidden`
+    // on html/body, which breaks position: sticky on mobile Safari. A matching
+    // spacer is rendered in the root layout so content doesn't slip under it.
+    <header className="fixed inset-x-0 top-0 z-40 border-b-2 border-char-900/10 bg-cream-50/95 backdrop-blur supports-[backdrop-filter]:bg-cream-50/80">
       <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-2.5 xs:gap-3 xs:px-4 xs:py-3 sm:px-6">
         <Link
           href="/"
