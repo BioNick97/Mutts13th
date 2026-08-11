@@ -1,9 +1,9 @@
+/* Local-diner fonts via Google Fonts. No build-time requirement. */
+@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600;700&family=Patrick+Hand&display=swap");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-/* Local-diner fonts via Google Fonts. No build-time requirement. */
-@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;600;700&family=Patrick+Hand&display=swap");
 
 :root {
   color-scheme: light;

@@ -12,7 +12,10 @@
  * We translate at the boundary so the DB gets an enum value and the UI
  * gets ergonomic strings.
  */
-import { OrderStatus as PrismaOrderStatus } from "@prisma/client";
+import {
+  OrderStatus as PrismaOrderStatus,
+  Prisma,
+} from "@prisma/client";
 import { prisma } from "@/lib/db";
 import type { CartLine, Order, OrderStatus } from "@/types";
 
@@ -59,13 +62,9 @@ export function fromPrismaStatus(s: PrismaOrderStatus): OrderStatus {
   }
 }
 
-type OrderRow = Awaited<
-  ReturnType<
-    typeof prisma.order.findUnique<{ include: { lines: true } }>
-  >
->;
+type OrderRow = Prisma.OrderGetPayload<{ include: { lines: true } }>;
 
-function rowToOrder(row: NonNullable<OrderRow>): Order {
+function rowToOrder(row: OrderRow): Order {
   const lines: CartLine[] = row.lines
     .sort((a, b) => a.position - b.position)
     .map((l) => ({

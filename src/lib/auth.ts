@@ -81,7 +81,8 @@ export async function isValidSessionCookie(
 
 /** Convenience wrapper for server components — reads the cookie from the request. */
 export async function isAuthenticated(): Promise<boolean> {
-  const c = cookies().get(COOKIE_NAME)?.value;
+  const cookieStore = await cookies();
+  const c = cookieStore.get(COOKIE_NAME)?.value;
   return isValidSessionCookie(c);
 }
 

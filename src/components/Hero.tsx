@@ -2,7 +2,13 @@ import { LinkButton } from "./Button";
 import OpenStatus from "./OpenStatus";
 import type { SiteConfig } from "@/types";
 
-export default function Hero({ site }: { site: SiteConfig }) {
+export default function Hero({
+  site,
+  orderingEnabled,
+}: {
+  site: SiteConfig;
+  orderingEnabled: boolean;
+}) {
   const hp = site.homepage;
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-mustard-100 to-cream-50">
@@ -25,11 +31,11 @@ export default function Hero({ site }: { site: SiteConfig }) {
 
           <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3">
             <LinkButton
-              href="/order"
+              href={orderingEnabled ? "/order" : site.contact.phoneHref}
               size="lg"
               className="w-full justify-center xs:w-auto"
             >
-              🍔 {hp.ctaPrimaryLabel}
+              {orderingEnabled ? `🍔 ${hp.ctaPrimaryLabel}` : "📞 Call to order"}
             </LinkButton>
             <LinkButton
               href="/menu"

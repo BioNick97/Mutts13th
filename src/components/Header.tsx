@@ -11,7 +11,17 @@ const NAV_LINKS = [
   { href: "/about", label: "About" },
 ];
 
-export default function Header({ site }: { site: SiteConfig }) {
+export default function Header({
+  site,
+  orderingEnabled,
+}: {
+  site: SiteConfig;
+  orderingEnabled: boolean;
+}) {
+  const navLinks = orderingEnabled
+    ? NAV_LINKS
+    : NAV_LINKS.filter((link) => link.href !== "/order");
+
   return (
     // `fixed` instead of `sticky` because globals.css sets `overflow-x: hidden`
     // on html/body, which breaks position: sticky on mobile Safari. A matching
@@ -33,7 +43,7 @@ export default function Header({ site }: { site: SiteConfig }) {
         </Link>
 
         <nav className="ml-6 hidden items-center gap-5 md:flex lg:gap-6">
-          {NAV_LINKS.map((l) => (
+          {navLinks.map((l) => (
             <Link
               key={l.href}
               href={l.href}
@@ -53,8 +63,8 @@ export default function Header({ site }: { site: SiteConfig }) {
             <span aria-hidden className="mr-1">📞</span>
             {site.contact.phone}
           </a>
-          <CartButton />
-          <MobileNav links={NAV_LINKS} site={site} />
+          {orderingEnabled && <CartButton />}
+          <MobileNav links={navLinks} site={site} />
         </div>
       </div>
     </header>

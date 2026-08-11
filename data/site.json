@@ -21,7 +21,7 @@
   },
   "hours": {
     "timezone": "America/New_York",
-    "note": "Closed Sundays and Mondays — we go fishin'.",
+    "note": "Closed Sundays and Mondays.",
     "weekly": [
       {
         "day": "Sunday",
@@ -38,7 +38,7 @@
       {
         "day": "Tuesday",
         "closed": false,
-        "open": "22:00",
+        "open": "10:00",
         "close": "20:00"
       },
       {
@@ -69,45 +69,40 @@
   },
   "about": {
     "heading": "A burger joint, not a restaurant.",
-    "body": "Owner Michael Palmer started serving St. Cloud at just 14 years old in his father’s sub shop. Before long, he set out to build something of his own. What started as a hot dog cart grew into Mutts 13th, built from an old Texaco station into a hometown burger spot that quickly became a local favorite.\r\nWhen Mutts opened in January 2010, it won Best Burger and Best Hot Dog in Osceola County that same year. Since then, Mutts has continued to earn Best Burger year after year, thanks to fresh ingredients, big flavor, and a team that treats customers like family.\r\nWe keep it simple: thick 6 oz patties, fresh-cut fries cooked in beef tallow, thick milkshakes, novelty sodas, and an à la carte menu that lets you build your meal your way.\r\nAs St. Cloud keeps growing, Mutts stays the go-to spot for burger cravings, comfort food, and that classic hometown feel.\r\nServing Love, Peace & Burger Grease.",
-    "awards": [
-      "Best Burger — Osceola County (2010, 2013, 2017, 2021, 2024)",
-      "Best Hot Dog — Osceola County (2012, 2019, 2023)",
-      "Featured on Burger Beast"
-    ]
+    "body": "Owner Michael Palmer started serving St. Cloud at just 14 years old in his father’s sub shop. Before long, he set out to build something of his own. What started as a hot dog cart grew into Mutts 13th, built from an old Texaco station into a hometown burger spot that quickly became a local favorite.\r\nWhen Mutts opened in January 2010, it won Best Burger and Best Hot Dog in Osceola County that same year. Since then, Mutts has continued to earn Best Burger year after year, thanks to fresh ingredients, big flavor, and a team that treats customers like family.\r\nWe keep it simple: thick 6 oz patties, fresh-cut fries cooked in beef tallow, thick milkshakes, novelty sodas, and an à la carte menu that lets you build your meal your way.\r\nAs St. Cloud keeps growing, Mutts stays the go-to spot for burger cravings, comfort food, and that classic hometown feel.\r\nServing Love, Peace & Burger Grease."
   },
   "homepage": {
     "heroKicker": "St. Cloud, FL — since 2010",
     "heroTitle": "Small-town burgers, big ol' flavor.",
-    "heroSubtitle": "Hand-smashed on a flat-top, stacked on a toasted bun, and passed through a tiny window by somebody who knows your name.",
+    "heroSubtitle": "Thick 6 oz patties, fresh-cut fries cooked in beef tallow, thick milkshakes, and a menu you can build your way.",
     "ctaPrimaryLabel": "Order Pickup",
     "ctaSecondaryLabel": "See the Menu",
     "stripItems": [
-      "Smashed fresh daily",
-      "Cut-that-morning fries",
-      "Cash or card, always",
-      "Family owned since '10"
+      "Thick 6 oz patties",
+      "Fresh-cut fries",
+      "Thick milkshakes",
+      "Saint Cloud since 2010"
     ],
     "featureHeading": "What we're famous for",
     "featureBlurbs": [
       {
-        "title": "The Double Mutt",
-        "body": "Two hand-smashed beef patties, American, pickles, onion, Mutt sauce. The one your cousin won't shut up about."
+        "title": "Burgers",
+        "body": "Thick 6 oz patties with classic toppings and an à la carte menu that lets you build your meal your way."
       },
       {
-        "title": "Chili Cheese Dog",
-        "body": "All-beef dog, house chili, a snowstorm of cheddar. Napkins not optional."
+        "title": "Hot Dogs",
+        "body": "A hometown burger-joint staple with classic toppings and sides from the menu."
       },
       {
         "title": "Shakes & Floats",
-        "body": "Real ice cream, hand-spun. Vanilla, chocolate, strawberry, and whatever's on the specials board."
+        "body": "Thick milkshakes, floats, and a rotating selection of novelty sodas."
       }
     ],
     "communityHeading": "Your neighbors. Your grill.",
-    "communityBody": "We sponsor the Little League team, feed the firehouse on their birthday, and keep a jar of dog biscuits by the window. If it matters to St. Cloud, it matters to us."
+    "communityBody": "What started as a hot dog cart grew into a hometown burger spot built from an old Texaco station. Mutt's has served Saint Cloud since 2010."
   },
   "seo": {
-    "description": "Mutt's on 13th — hand-smashed burgers, all-beef dogs, and real milkshakes in Saint Cloud, Florida. Family owned since 2010.",
+    "description": "Mutt's on 13th — burgers, hot dogs, fresh-cut fries, and thick milkshakes in Saint Cloud, Florida. Serving the community since 2010.",
     "keywords": [
       "burgers",
       "hot dogs",

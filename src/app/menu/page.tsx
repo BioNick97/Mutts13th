@@ -4,17 +4,19 @@ import MenuCard from "@/components/MenuCard";
 import MenuCategoryNav from "@/components/MenuCategoryNav";
 import OpenStatus from "@/components/OpenStatus";
 import { LinkButton } from "@/components/Button";
+import { isOnlineOrderingAvailable } from "@/lib/ordering";
 
 export const revalidate = 30;
 
 export const metadata = {
   title: "Menu",
   description:
-    "Smashed burgers, all-beef dogs, real milkshakes. The Mutt's on 13th menu.",
+    "Burgers, hot dogs, fresh-cut fries, and thick milkshakes. The Mutt's on 13th menu.",
 };
 
 export default async function MenuPage() {
   const [site, menu] = await Promise.all([getSite(), getMenu()]);
+  const orderingEnabled = isOnlineOrderingAvailable(menu);
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-10">
@@ -22,11 +24,15 @@ export default async function MenuPage() {
         <SectionHeading
           kicker="The menu"
           title="What we're cooking"
-          description="Everything's made to order. If you don't see what you want, holler at the window."
+          description="Menu preview — call the shop to confirm current prices and availability."
         />
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <OpenStatus site={site} />
-          <LinkButton href="/order">Start a pickup order</LinkButton>
+          <LinkButton
+            href={orderingEnabled ? "/order" : site.contact.phoneHref}
+          >
+            {orderingEnabled ? "Start a pickup order" : "Call to order"}
+          </LinkButton>
         </div>
       </div>
 
@@ -46,7 +52,11 @@ export default async function MenuPage() {
             {menu.specials
               .filter((s) => s.available)
               .map((item) => (
-                <MenuCard key={item.id} item={item} />
+                <MenuCard
+                  key={item.id}
+                  item={item}
+                  showAdd={orderingEnabled}
+                />
               ))}
           </div>
         </section>
@@ -58,7 +68,11 @@ export default async function MenuPage() {
           <SectionHeading kicker={cat.description ?? ""} title={cat.name} />
           <div className="mt-5 grid gap-4 sm:mt-6 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {cat.items.map((item) => (
-              <MenuCard key={item.id} item={item} />
+              <MenuCard
+                key={item.id}
+                item={item}
+                showAdd={orderingEnabled}
+              />
             ))}
           </div>
         </section>
@@ -69,9 +83,9 @@ export default async function MenuPage() {
           A quick note
         </p>
         <p className="mt-1 text-sm text-char-800 sm:text-base">
-          Prices and items change when things are in season. If it shows as
-          sold out, it really is — we'd rather run out than sell something we
-          don't love.
+          This is a concept menu based on publicly available information.
+          Please call the shop to confirm current items, prices, and
+          availability.
         </p>
       </div>
     </div>

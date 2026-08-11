@@ -18,5 +18,10 @@ build/
 *.tsbuildinfo
 next-env.d.ts
 
+# test artifacts
+coverage/
+playwright-report/
+test-results/
+
 # local runtime data (uncomment if you don't want orders committed)
 # data/orders.json

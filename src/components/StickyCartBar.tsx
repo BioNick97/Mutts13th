@@ -14,7 +14,7 @@
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { cartItemCount, cartTotals, useCart } from "@/lib/cart";
 import { money } from "@/lib/format";
 
@@ -22,12 +22,13 @@ export default function StickyCartBar() {
   const lines = useCart((s) => s.lines);
   const pathname = usePathname();
 
-  // Defer reading the cart until after mount to avoid a hydration
-  // mismatch — the cart lives in localStorage.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const hydrated = useSyncExternalStore(
+    useCart.persist.onFinishHydration,
+    useCart.persist.hasHydrated,
+    () => false,
+  );
 
-  if (!mounted) return null;
+  if (!hydrated) return null;
 
   const count = cartItemCount(lines);
   if (count === 0) return null;

@@ -5,6 +5,7 @@ import SectionHeading from "@/components/SectionHeading";
 import { LinkButton } from "@/components/Button";
 import MenuCard from "@/components/MenuCard";
 import { prettyTime } from "@/lib/hours";
+import { isOnlineOrderingAvailable } from "@/lib/ordering";
 
 // Content lives in JSON; refresh often so admin edits show up fast.
 export const revalidate = 30;
@@ -12,6 +13,7 @@ export const revalidate = 30;
 export default async function HomePage() {
   const [site, menu] = await Promise.all([getSite(), getMenu()]);
   const hp = site.homepage;
+  const orderingEnabled = isOnlineOrderingAvailable(menu);
 
   const burgers = menu.categories.find((c) => c.id === "burgers");
   const featured = (burgers?.items ?? [])
@@ -20,7 +22,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero site={site} />
+      <Hero site={site} orderingEnabled={orderingEnabled} />
 
       {/* Specials strip */}
       {menu.specials.filter((s) => s.available).length > 0 && (
@@ -83,7 +85,11 @@ export default async function HomePage() {
               <SectionHeading
                 kicker="Top of the menu"
                 title="Straight from the flat-top"
-                description="The stuff folks drive across Osceola County for. Tap to add, pick it up hot."
+                description={
+                  orderingEnabled
+                    ? "The stuff folks drive across Osceola County for. Tap to add, pick it up hot."
+                    : "A preview of the burgers and classics on the menu. Call the shop to confirm current availability and pricing."
+                }
               />
               <LinkButton
                 href="/menu"
@@ -96,7 +102,11 @@ export default async function HomePage() {
 
             <div className="mt-6 grid gap-5 sm:mt-8 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
               {featured.map((item) => (
-                <MenuCard key={item.id} item={item} />
+                <MenuCard
+                  key={item.id}
+                  item={item}
+                  showAdd={orderingEnabled}
+                />
               ))}
             </div>
           </div>
@@ -160,7 +170,7 @@ export default async function HomePage() {
             Hungry yet?
           </p>
           <h2 className="font-display text-3xl uppercase xs:text-4xl sm:text-5xl">
-            Smash a burger today.
+            Grab a burger today.
           </h2>
           <p className="max-w-xl text-sm text-cream-100/90 sm:text-base">
             Pick it up hot at the window or give us a holler. Either way, we
@@ -168,11 +178,11 @@ export default async function HomePage() {
           </p>
           <div className="flex w-full flex-col items-stretch justify-center gap-3 xs:w-auto xs:flex-row xs:flex-wrap">
             <LinkButton
-              href="/order"
+              href={orderingEnabled ? "/order" : site.contact.phoneHref}
               size="lg"
               className="justify-center"
             >
-              🍔 Order Pickup
+              {orderingEnabled ? "🍔 Order Pickup" : "📞 Call to order"}
             </LinkButton>
             <a
               href={site.contact.phoneHref}

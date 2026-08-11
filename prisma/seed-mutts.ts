@@ -11,14 +11,13 @@
  * Run with:
  *   npm run seed:mutts       (or: tsx prisma/seed-mutts.ts)
  *
- * IMPORTANT — prices on mutts13th.com are not published. The prices
- * below are reasonable estimates for a St. Cloud burger joint, NOT
- * actual Mutt's prices. Every item is flagged `NEEDS CONFIRMATION`
- * in its description comment. Confirm with the owner before launch.
+ * IMPORTANT — prices on mutts13th.com are not published. Every seeded price
+ * remains null until the owner confirms it in the admin dashboard.
  *
  * Safe to re-run — clears and rebuilds menu/categories/specials, upserts
  * the rest. Won't touch Orders or AdminUser rows.
  */
+import "dotenv/config";
 import { PrismaClient, Weekday } from "@prisma/client";
 
 const prisma = new PrismaClient();
@@ -28,11 +27,6 @@ const BUSINESS_ID = 1;
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-
-function toCents(dollars: number | null): number | null {
-  if (dollars == null) return null;
-  return Math.round(dollars * 100);
-}
 
 function slugify(s: string): string {
   return s
@@ -76,16 +70,13 @@ const ABOUT = {
   body: [
     "Owner Michael Palmer started serving Saint Cloud when he was fourteen at his father's sub shop right here in town. Eventually Mike got the itch to make something of his own — and we're all pretty thankful he did.",
     "",
-    "He started with a hotdog cart and slowly turned a run-down old Texaco gas station into what's now a hometown staple. Mutt's opened its doors in January 2010 and took home Best Burger & Hotdog in Osceola County that same year. We've won Best Burger every year since — fourteen years running.",
+    "He started with a hotdog cart and slowly turned a run-down old Texaco gas station into what's now a hometown staple. Mutt's opened its doors in January 2010 and quickly became a local favorite in Saint Cloud.",
     "",
     "The menu is à la carte so you can build your meal the way you want. Thick 6oz patties, fresh-cut fries fried in beef tallow, thick milkshakes, a rotating lineup of novelty sodas, and something sweet to finish it off (or start it, we won't tell).",
     "",
     "Small town, big taste. Love, Peace & Burger Grease.",
   ].join("\n"),
-  awards: [
-    "Best Burger in Osceola County — 14 years running",
-    "Best Hotdog in Osceola County — opening year 2010",
-  ],
+  awards: [],
 };
 
 const CONTACT = {
@@ -113,25 +104,24 @@ const HOMEPAGE = {
   heroKicker: "Saint Cloud's hometown burger joint",
   heroTitle: "Love, Peace, Burger Grease",
   heroSubtitle:
-    "Fresh-smashed 6oz Angus patties, fresh-cut fries in beef tallow, and thick milkshakes. 14 years running Best Burger in Osceola County.",
+    "Thick 6oz Angus patties, fresh-cut fries in beef tallow, thick milkshakes, and an à la carte menu you can build your way.",
   ctaPrimaryLabel: "Order Pickup",
   ctaSecondaryLabel: "See the Menu",
   stripItems: [
-    "Never-frozen Angus",
+    "Thick 6oz Angus patties",
     "Fries in beef tallow",
-    "14 years Best Burger — Osceola County",
     "Thick milkshakes",
-    "Family-run since 2010",
+    "Saint Cloud since 2010",
   ],
   featureHeading: "Why folks keep coming back",
   featureBlurbs: [
     {
-      title: "Fresh, never frozen",
-      body: "Thick 6oz Angus patties, smashed to order. Fries cut in-house every morning and fried in beef tallow the way burger joints used to.",
+      title: "Thick patties, fresh-cut fries",
+      body: "Thick 6oz Angus patties and fresh-cut fries fried in beef tallow.",
     },
     {
-      title: "14 years of Best Burger",
-      body: "Osceola County has voted us Best Burger every year since we opened in 2010. We took home Best Hotdog that first year too.",
+      title: "A Saint Cloud original",
+      body: "What started as a hotdog cart grew into a hometown burger spot in a former Texaco station, serving Saint Cloud since 2010.",
     },
     {
       title: "Build it your way",
@@ -145,7 +135,7 @@ const HOMEPAGE = {
 
 const SEO = {
   description:
-    "Mutt's on 13th — 14-year Best Burger winner in Osceola County. Hand-smashed Angus burgers, fresh-cut beef-tallow fries, and thick shakes in Saint Cloud, FL.",
+    "Mutt's on 13th — Angus burgers, fresh-cut beef-tallow fries, hot dogs, and thick shakes in Saint Cloud, FL.",
   keywords: [
     "burgers",
     "Saint Cloud FL",
@@ -160,7 +150,7 @@ const SEO = {
 
 // ---------------------------------------------------------------------------
 // Menu — categories and items, lifted from mutts13th.com/menu
-// Prices marked NEEDS CONFIRMATION are Nick's estimates.
+// Prices intentionally remain null pending owner confirmation.
 // ---------------------------------------------------------------------------
 
 type SeedItem = {
@@ -168,8 +158,6 @@ type SeedItem = {
   description: string;
   price: number | null; // dollars — null = no price set, $0 = free
   tags?: string[];
-  /** If true, the admin should review/confirm this price before launch. */
-  priceEstimated?: boolean;
 };
 
 type SeedCategory = {
@@ -182,55 +170,48 @@ const CATEGORIES: SeedCategory[] = [
   {
     name: "Burgers",
     description:
-      "Thick 6oz never-frozen Angus patties, hand-smashed on the flat-top. Served on a toasted bun.",
+      "Thick 6oz Angus patties with classic toppings and an à la carte build-your-own menu.",
     items: [
       {
         name: "Hamburger",
         description: "Pickles, lettuce, onion, tomato & mayo.",
-        price: 7.0,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Cheeseburger",
         description:
           "White American cheese, pickles, lettuce, onion, tomato & mayo.",
-        price: 8.0,
-        priceEstimated: true,
+        price: null,
         tags: ["must-have"],
       },
       {
         name: "Bacon Cheddar",
         description:
           "Cheddar cheese, bacon, pickles, lettuce, onion, tomato & mayo.",
-        price: 10.5,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Mushroom Swiss",
         description:
           "Swiss cheese, sautéed mushrooms, pickles, lettuce, onion, tomato & mayo.",
-        price: 10.0,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Patty Melt",
         description: "Swiss cheese and sautéed onions on grilled rye.",
-        price: 10.5,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Western",
         description:
           "Cheddar, bacon, BBQ sauce, topped with onion rings, pickles, lettuce, onion, tomato & mayo.",
-        price: 11.5,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Bacon Egg N Cheese (BEC)",
         description:
           "White American cheese, bacon, fried egg, pickles, lettuce, onion, tomato & mayo.",
-        price: 11.0,
-        priceEstimated: true,
+        price: null,
       },
     ],
   },
@@ -242,53 +223,46 @@ const CATEGORIES: SeedCategory[] = [
         name: "Deep Fried Hot-Dog",
         description:
           "With onions (raw or fried) and relish. Or ask us to split & grill it instead.",
-        price: 6.0,
-        priceEstimated: true,
+        price: null,
         tags: ["must-have"],
       },
       {
         name: "Pork Tenderloin",
         description:
           "House-breaded and fried, with pickles, lettuce, onion, tomato & mayo.",
-        price: 10.0,
-        priceEstimated: true,
+        price: null,
         tags: ["must-have"],
       },
       {
         name: "BBQ Pulled Pork",
         description:
           "House-made pulled pork tossed in BBQ sauce, topped with coleslaw and pickles.",
-        price: 10.0,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Chicken Tender Sandwich",
         description:
           "Fried breaded tenders with pickles, lettuce, onion, tomato & mayo.",
-        price: 9.0,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Buffalo Chicken Tender Sandwich",
         description:
           "Fried tenders tossed in buffalo, with pickles, lettuce, onion, tomato & mayo.",
-        price: 10.0,
-        priceEstimated: true,
+        price: null,
         tags: ["spicy"],
       },
       {
         name: "Chicken Tenders — Small (2)",
         description:
           "Fried breaded tenders with BBQ, ranch, jalapeño ranch, or honey mustard. Try 'em buffalo style.",
-        price: 7.0,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Chicken Tenders — Large (3)",
         description:
           "Fried breaded tenders with BBQ, ranch, jalapeño ranch, or honey mustard. Try 'em buffalo style.",
-        price: 10.0,
-        priceEstimated: true,
+        price: null,
       },
     ],
   },
@@ -299,62 +273,52 @@ const CATEGORIES: SeedCategory[] = [
       {
         name: "Fresh Cut Fries — Small",
         description: "Cut in-house every morning. Fried in beef tallow.",
-        price: 4.0,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Fresh Cut Fries — Large",
         description: "Cut in-house every morning. Fried in beef tallow.",
-        price: 6.0,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Cajun Fresh Cut Fries — Small",
         description: "Fresh-cut fries dusted with our cajun blend.",
-        price: 4.5,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Cajun Fresh Cut Fries — Large",
         description: "Fresh-cut fries dusted with our cajun blend.",
-        price: 6.5,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Onion Rings — Small",
         description: "With our homemade remoulade dipping sauce.",
-        price: 5.0,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Onion Rings — Large",
         description: "With our homemade remoulade dipping sauce.",
-        price: 7.0,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Tatertots — Small",
         description: "Classic, crispy.",
-        price: 4.0,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Tatertots — Large",
         description: "Classic, crispy.",
-        price: 6.0,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Sweet Potato Fries",
-        description: "One size. Confirmed from the Specials board.",
-        price: 5.75,
-        priceEstimated: false, // Published on their site.
+        description: "One size. Call the shop to confirm current availability.",
+        price: null,
       },
       {
         name: "Fried Pickle Chips",
         description: "With ranch or jalapeño ranch on the side.",
-        price: 6.0,
-        priceEstimated: true,
+        price: null,
       },
     ],
   },
@@ -366,63 +330,53 @@ const CATEGORIES: SeedCategory[] = [
         name: "Fountain Soda — Small",
         description:
           "Pepsi, Pepsi Zero, Mountain Dew, Starry, Dr. Pepper, or Tropicana Lemonade. Free refills.",
-        price: 2.5,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Fountain Soda — Large",
         description:
           "Pepsi, Pepsi Zero, Mountain Dew, Starry, Dr. Pepper, or Tropicana Lemonade. Free refills.",
-        price: 3.5,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Sweet Tea — Small",
         description: "Free refills.",
-        price: 2.5,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Sweet Tea — Large",
         description: "Free refills.",
-        price: 3.5,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Unsweet Tea — Small",
         description: "Free refills.",
-        price: 2.5,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Unsweet Tea — Large",
         description: "Free refills.",
-        price: 3.5,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Novelty Bottled Soda",
         description: "Rotating old-school glass bottles. Ask what's in.",
-        price: 3.5,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Gatorade",
         description: "Rotating flavors.",
-        price: 3.0,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Bottled Water",
         description: "Nice and cold.",
-        price: 2.0,
-        priceEstimated: true,
+        price: null,
       },
       {
         name: "Kids Juice Pouch",
         description: "For the little ones.",
-        price: 1.5,
-        priceEstimated: true,
+        price: null,
       },
     ],
   },
@@ -436,34 +390,29 @@ const SPECIALS: SeedItem[] = [
   {
     name: "Half Dozen Cookies",
     description: "Six house-baked cookies. Grab some on the way out.",
-    price: 15.0,
-    priceEstimated: false, // Posted on their homepage.
+    price: null,
   },
   {
     name: "Milkshake",
     description:
       "Thick, real-dairy milkshake. Ask what flavors we've got today.",
-    price: 7.0,
-    priceEstimated: true,
+    price: null,
     tags: ["must-have"],
   },
   {
     name: "Mutt's Sauce — Remoulade (Bottle)",
     description: "Our house remoulade, bottled to take home.",
-    price: 9.0,
-    priceEstimated: true,
+    price: null,
   },
   {
     name: "Mutt's Sauce — Chipotle Ketchup (Bottle)",
     description: "Smokey, a little sweet, a little kick.",
-    price: 9.0,
-    priceEstimated: true,
+    price: null,
   },
   {
     name: "Mutt's Sauce — Jalapeño Ranch (Bottle)",
     description: "Cool ranch with a jalapeño bite. Great on everything.",
-    price: 9.0,
-    priceEstimated: true,
+    price: null,
     tags: ["spicy"],
   },
 ];
@@ -616,17 +565,15 @@ async function main() {
 
     for (let ii = 0; ii < cat.items.length; ii++) {
       const item = cat.items[ii];
-      const descPrefix = item.priceEstimated
-        ? "[PRICE — owner to confirm] "
-        : "";
       const itemId = `${catId}-${slugify(item.name)}`;
       await prisma.menuItem.create({
         data: {
           id: itemId,
           categoryId: catId,
           name: item.name,
-          description: descPrefix + item.description,
-          priceCents: toCents(item.price),
+          description: item.description,
+          // Owner confirmation is required before any price is published.
+          priceCents: null,
           available: true,
           position: ii,
         },
@@ -644,13 +591,12 @@ async function main() {
   // Specials ----------------------------------------------------------------
   for (let si = 0; si < SPECIALS.length; si++) {
     const s = SPECIALS[si];
-    const descPrefix = s.priceEstimated ? "[PRICE — owner to confirm] " : "";
     await prisma.special.create({
       data: {
         id: `special-${slugify(s.name)}`,
         name: s.name,
-        description: descPrefix + s.description,
-        priceCents: toCents(s.price),
+        description: s.description,
+        priceCents: null,
         available: true,
         position: si,
       },
@@ -667,12 +613,8 @@ async function main() {
   );
   console.log("  Specials:   ", SPECIALS.length);
   console.log("");
-  console.log(
-    "Reminder: most prices are Nick's estimates and are marked in descriptions.",
-  );
-  console.log(
-    "         Before the demo, review and update in /admin/menu OR here in this file.",
-  );
+  console.log("Reminder: prices are intentionally not published.");
+  console.log("         Confirm and enter prices in /admin/menu before enabling orders.");
 }
 
 main()

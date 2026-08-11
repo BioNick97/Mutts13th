@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isValidSessionCookie, ADMIN_COOKIE } from "@/lib/auth";
 
 // Protect everything under /admin except /admin/login.
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const isLogin = pathname.startsWith("/admin/login");
   if (isLogin) return NextResponse.next();

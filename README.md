@@ -1,18 +1,17 @@
 # Mutt's on 13th — Website
 
-A modern revamp of the Mutt's on 13th site (Saint Cloud, FL). Built to feel
-like a real small-town burger joint — hand-smashed, a little rough around the
-edges, but trustworthy enough to order from.
+An independent website-refresh concept for Mutt's on 13th (Saint Cloud, FL).
+It includes customer pages, an owner admin dashboard, and an optional pickup
+ordering flow. It is not commissioned or endorsed by the restaurant.
 
-This repo contains the full production-style codebase: customer pages, pickup
-order flow, and an owner admin dashboard for editing everything without
-touching code.
+Online ordering is off by default and remains unavailable until the owner has
+confirmed every available item's price and approved the operating workflow.
 
 ---
 
 ## Stack
 
-- **Next.js 14** (App Router, React Server Components, Server Actions)
+- **Next.js 16** (App Router, React Server Components, Server Actions)
 - **TypeScript** (strict)
 - **Tailwind CSS** with a custom diner palette (mustard / ketchup / char / cream)
 - **Zustand** for the cart (persisted to `localStorage`)
@@ -20,7 +19,7 @@ touching code.
   menu, specials, orders, admin users, and an audit log
 - **Repository layer** (`src/lib/repo/*`) — the only place the app touches
   the database. Routes, server actions, and pages all go through it.
-- Next middleware for admin route protection
+- Next proxy for admin route protection
 - HMAC-signed cookie sessions (no external auth service for MVP)
 
 ### Why this stack?
@@ -35,11 +34,12 @@ managed Postgres add-on, trivial to back up (`pg_dump`), and every concern
 
 ## Run it
 
-You need Node 18.17+ and a local Postgres server.
+You need Node 20.9+ and a local Postgres server.
 
 ```bash
 cp .env.example .env
 # edit DATABASE_URL, ADMIN_PASSWORD, ADMIN_SESSION_SECRET
+# leave NEXT_PUBLIC_ENABLE_ONLINE_ORDERING=false for concepts/previews
 
 # 1. Create the database (one time)
 createdb mutts13th
@@ -71,7 +71,7 @@ Visit:
 
 - `/` — homepage
 - `/menu` — full menu
-- `/order` — pickup cart + checkout
+- `/order` — pickup cart + checkout (only when ordering is explicitly enabled)
 - `/location` — hours, map, phone, directions
 - `/about` — the story
 - `/admin` — owner dashboard (redirects to `/admin/login`)
@@ -83,7 +83,7 @@ Visit:
 ```
 /                      Homepage — hero, specials, featured menu, community, CTA
 /menu                  Full menu with anchor nav per category
-/order                 Pickup order builder (cart + checkout form)
+/order                 Optional pickup order builder; redirects to /menu when disabled
 /order/confirmation    Post-checkout ticket with pickup instructions
 /location              Address, hours, map, contact buttons
 /about                 Owner bio / story / awards
@@ -160,8 +160,8 @@ still resolve. They're filtered out of the customer-facing reads.
 
 Prices live in the DB as integer **cents** and are converted to dollars at the
 repo boundary (`src/lib/repo/menu.ts`). UI code never deals with cents. A
-`null` price means "no price set" (used for specials like "market price" or a
-placeholder for a new menu item).
+A null price means "no confirmed price set." Online ordering stays disabled
+unless it is explicitly enabled and every available item has a price.
 
 ---
 
@@ -214,7 +214,7 @@ New code should import from `@/lib/repo` directly.
   server + client.
 - `src/lib/auth.ts` — single-password session with HMAC-signed cookie. Small
   enough to replace with NextAuth/Auth.js later without touching admin pages.
-- `src/middleware.ts` — enforces admin auth for everything under `/admin/*`
+- `src/proxy.ts` — enforces admin auth for everything under `/admin/*`
   except `/admin/login`.
 - `src/app/api/orders/route.ts` — server-side order acceptance. **Re-prices
   every line from the current menu** so a compromised client can't cheat
@@ -299,18 +299,15 @@ below the fold.
 
 ## Implementation plan (if this were a real project)
 
-**Phase 1 — Shippable MVP (this repo)**
-- Marketing pages + full menu + pickup order flow + owner admin
-- Postgres-backed content and orders, audit log of every admin save
-- Deploy to Vercel + a managed Postgres (Neon / Supabase / RDS), domain
-  pointed in minutes
+**Phase 1 — Reviewable concept (this repo)**
+- Responsive marketing pages + full menu + owner admin
+- Postgres-backed content and audit log of every admin save
+- Owner confirmation of content, pricing, assets, and preferred ordering path
 
-**Phase 2 — Real ordering ops**
-- Wire `repo.orders.createOrder` to a Twilio SMS hook to the owner's phone +
-  an emailed ticket
-- Add Square or Stripe Checkout for online payment (keep "pay at window" as
-  an option)
-- Print-friendly kitchen ticket view at `/admin/orders/:id/print`
+**Phase 2 — Owner-approved ordering**
+- Prefer linking to the restaurant's existing Clover/POS ordering workflow
+- Scope custom ordering, payment, notifications, and kitchen operations as a
+  separate engagement if the existing workflow is not sufficient
 
 **Phase 3 — Scale if needed**
 - Swap the shared-password auth for Auth.js with email magic-link (AdminUser
@@ -333,8 +330,7 @@ all DB access behind the repo layer.
 - Homepage + location pages are server-rendered with short `revalidate`, so
   the first paint is HTML
 - No client JS required to view the menu or location page
-- Pages weigh < 100KB gzipped on first load (Tailwind only ships the classes
-  it finds in `src/**`)
+- Responsive overflow is covered by Playwright checks at 320, 390, and 430px
 
 ---
 
@@ -345,9 +341,10 @@ all DB access behind the repo layer.
 2. That's it. Everything else flows through the admin dashboard.
 
 If you hand this to a developer to deploy: push to Vercel, provision a
-Postgres, set the three env vars (`DATABASE_URL`, `ADMIN_PASSWORD`,
-`ADMIN_SESSION_SECRET`), run `npm run db:migrate:deploy` + `npm run db:seed`
-once, point `mutts13th.com` at it. Done.
+Postgres, set `DATABASE_URL`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, and
+`NEXT_PUBLIC_ENABLE_ONLINE_ORDERING`, then run `npm run db:migrate:deploy` and
+the appropriate seed command. Keep ordering disabled until prices and workflow
+are confirmed by the owner.
 
 ---
 

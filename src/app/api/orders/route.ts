@@ -13,6 +13,7 @@
 import { NextResponse } from "next/server";
 import * as repo from "@/lib/repo";
 import { TAX_RATE } from "@/lib/cart";
+import { isOnlineOrderingAvailable } from "@/lib/ordering";
 import type { CartLine, OrderStatus } from "@/types";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +30,13 @@ type PostBody = {
 };
 
 export async function POST(req: Request) {
+  const menu = await repo.menu.getMenu();
+  if (!isOnlineOrderingAvailable(menu)) {
+    return new NextResponse("Online ordering is not currently available.", {
+      status: 503,
+    });
+  }
+
   let body: PostBody;
   try {
     body = await req.json();
@@ -56,6 +64,12 @@ export async function POST(req: Request) {
       return new NextResponse(`Sorry, ${item.name} just sold out.`, {
         status: 409,
       });
+    }
+    if (item.price == null) {
+      return new NextResponse(
+        `${item.name} is not available for online ordering yet.`,
+        { status: 409 },
+      );
     }
     const qty = Math.max(1, Math.min(99, Math.floor(l.quantity)));
     priced.push({

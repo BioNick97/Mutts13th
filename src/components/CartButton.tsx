@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { cartItemCount, useCart } from "@/lib/cart";
 
 export default function CartButton() {
   const lines = useCart((s) => s.lines);
-  // Avoid hydration mismatch by only reading cart state after mount.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  const count = mounted ? cartItemCount(lines) : 0;
+  const hydrated = useSyncExternalStore(
+    useCart.persist.onFinishHydration,
+    useCart.persist.hasHydrated,
+    () => false,
+  );
+  const count = hydrated ? cartItemCount(lines) : 0;
 
   return (
     <Link

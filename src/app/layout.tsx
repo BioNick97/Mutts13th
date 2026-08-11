@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { getSite } from "@/lib/data";
+import { getMenu, getSite } from "@/lib/data";
+import { isOnlineOrderingAvailable } from "@/lib/ordering";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import StickyCartBar from "@/components/StickyCartBar";
@@ -27,19 +28,20 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const site = await getSite();
+  const [site, menu] = await Promise.all([getSite(), getMenu()]);
+  const orderingEnabled = isOnlineOrderingAvailable(menu);
 
   return (
     <html lang="en">
       <body className="min-h-dvh flex flex-col">
-        <Header site={site} />
+        <Header site={site} orderingEnabled={orderingEnabled} />
         {/* Spacer matches the fixed header height so page content doesn't
             slip underneath. Heights track the header's py + content (CartButton
             is h-11 = 44px, plus py-2.5/py-3 + 2px border). */}
         <div className="h-[66px] xs:h-[70px]" aria-hidden />
         <main className="flex-1">{children}</main>
         <Footer site={site} />
-        <StickyCartBar />
+        {orderingEnabled && <StickyCartBar />}
       </body>
     </html>
   );
